@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-10T01:12:58+09:00",
- "total": 225,
+ "updated_at": "2026-12-10T01:31:29+09:00",
+ "total": 227,
  "sources_total": 10,
  "sources_ok": 6,
  "sources_failed": 4,
@@ -23,7 +23,7 @@
    "method": "direct",
    "url": "https://bbs.ruliweb.com/market/board/1020",
    "error": null,
-   "elapsed": 0.81
+   "elapsed": 0.82
   },
   {
    "name": "clien",
@@ -43,7 +43,7 @@
    "method": "direct",
    "url": "https://www.dealbada.com/bbs/board.php?bo_table=deal_domestic",
    "error": null,
-   "elapsed": 1.95
+   "elapsed": 6.15
   },
   {
    "name": "quasarzone",
@@ -53,7 +53,7 @@
    "method": "jina",
    "url": "https://quasarzone.com/bbs/qb_saleinfo",
    "error": "Cloudflare 봇 차단(JS 챌린지) — 일반 HTTP 요청으로는 접근 불가",
-   "elapsed": 0.51
+   "elapsed": 0.63
   },
   {
    "name": "fmkorea",
@@ -63,7 +63,7 @@
    "method": "jina",
    "url": "https://www.fmkorea.com/hotdeal",
    "error": "에펨코리아 보안 시스템(HTTP 430, IP 기반 CAPTCHA) — 해외/데이터센터 IP 차단",
-   "elapsed": 1.63
+   "elapsed": 1.12
   },
   {
    "name": "arca",
@@ -73,7 +73,7 @@
    "method": null,
    "url": "https://arca.live/b/hotdeal",
    "error": "https://arca.live/b/hotdeal → HTTP 403",
-   "elapsed": 0.21
+   "elapsed": 0.26
   },
   {
    "name": "dogdrip",
@@ -83,7 +83,7 @@
    "method": "direct",
    "url": "https://www.dogdrip.net/hotdeal",
    "error": null,
-   "elapsed": 0.21
+   "elapsed": 0.27
   },
   {
    "name": "eomisae",
@@ -93,7 +93,7 @@
    "method": "direct",
    "url": "https://eomisae.co.kr/fs/rss",
    "error": null,
-   "elapsed": 0.96
+   "elapsed": 1.02
   },
   {
    "name": "coolenjoy",
@@ -102,8 +102,8 @@
    "count": 0,
    "method": null,
    "url": "https://www.coolenjoy.net/bbs/jirum",
-   "error": "https://www.coolenjoy.net/bbs/jirum → Timeout: Failed to perform, curl: (28) Operation timed out after 25000 milliseconds with 0 bytes received. See https://curl.se/li / jina: HTTP 422 {\"data\":null,\"code\":422,\"name\":\"AssertionFailureError\",\"status\":42206,\"message\":\"Request failed: Timeout was reached\",\"r",
-   "elapsed": 68.21
+   "error": "https://www.coolenjoy.net/bbs/jirum → Timeout: Failed to perform, curl: (28) Operation timed out after 25001 milliseconds with 0 bytes received. See https://curl.se/li / jina: HTTP 422 {\"data\":null,\"code\":422,\"name\":\"AssertionFailureError\",\"status\":42206,\"message\":\"Request failed: Timeout was reached\",\"r",
+   "elapsed": 67.77
   }
  ]
 }
