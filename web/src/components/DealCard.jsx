@@ -1,0 +1,145 @@
+import { formatPrice, timeAgo } from '../lib/format'
+
+const SOURCE_COLOR = {
+  ppomppu: 'from-rose-500/90 to-red-600/90',
+  ruliweb: 'from-blue-500/90 to-indigo-600/90',
+  clien: 'from-emerald-500/90 to-teal-600/90',
+  dealbada: 'from-sky-500/90 to-blue-600/90',
+  quasarzone: 'from-violet-500/90 to-purple-600/90',
+  fmkorea: 'from-pink-500/90 to-rose-600/90',
+  arca: 'from-amber-500/90 to-orange-600/90',
+  dogdrip: 'from-slate-600/90 to-slate-800/90',
+  eomisae: 'from-cyan-500/90 to-sky-600/90',
+  coolenjoy: 'from-red-500/90 to-orange-600/90',
+}
+
+const SOURCE_BADGE = {
+  ppomppu: 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300',
+  ruliweb: 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300',
+  clien: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
+  dealbada: 'bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300',
+  quasarzone: 'bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300',
+  fmkorea: 'bg-pink-50 text-pink-700 dark:bg-pink-500/15 dark:text-pink-300',
+  arca: 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
+  dogdrip: 'bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-300',
+  eomisae: 'bg-cyan-50 text-cyan-700 dark:bg-cyan-500/15 dark:text-cyan-300',
+  coolenjoy: 'bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300',
+}
+
+export function Thumb({ deal, className = '' }) {
+  if (deal.thumbnail) {
+    return (
+      <img
+        src={deal.thumbnail}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onError={(e) => {
+          e.currentTarget.remove()
+        }}
+        className={`h-full w-full object-cover transition duration-500 group-hover:scale-[1.035] ${className}`}
+      />
+    )
+  }
+  return null
+}
+
+const SOURCE_SOFT = {
+  ppomppu: 'from-rose-50 to-rose-100/70 dark:from-rose-500/10 dark:to-rose-500/5',
+  ruliweb: 'from-blue-50 to-blue-100/70 dark:from-blue-500/10 dark:to-blue-500/5',
+  clien: 'from-emerald-50 to-emerald-100/70 dark:from-emerald-500/10 dark:to-emerald-500/5',
+  dealbada: 'from-sky-50 to-sky-100/70 dark:from-sky-500/10 dark:to-sky-500/5',
+  quasarzone: 'from-violet-50 to-violet-100/70 dark:from-violet-500/10 dark:to-violet-500/5',
+  fmkorea: 'from-pink-50 to-pink-100/70 dark:from-pink-500/10 dark:to-pink-500/5',
+  arca: 'from-amber-50 to-amber-100/70 dark:from-amber-500/10 dark:to-amber-500/5',
+  dogdrip: 'from-slate-50 to-slate-100/80 dark:from-white/[.04] dark:to-white/[.02]',
+  eomisae: 'from-cyan-50 to-cyan-100/70 dark:from-cyan-500/10 dark:to-cyan-500/5',
+  coolenjoy: 'from-red-50 to-red-100/70 dark:from-red-500/10 dark:to-red-500/5',
+}
+
+function Fallback({ label, gradient, soft }) {
+  return (
+    <div className={`absolute inset-0 grid place-items-center bg-gradient-to-br ${soft}`}>
+      <div className="flex flex-col items-center gap-1.5">
+        <span
+          className={`grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br ${gradient} text-[13px] font-extrabold text-white shadow-sm`}
+        >
+          {label?.slice(0, 1)}
+        </span>
+        <span className="text-[10.5px] font-medium tracking-tight text-slate-500/80 dark:text-slate-400/80">{label}</span>
+      </div>
+    </div>
+  )
+}
+
+export default function DealCard({ deal, index = 0 }) {
+  const price = formatPrice(deal.price_num, deal.price_text)
+  const badge = SOURCE_BADGE[deal.source] || 'bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-300'
+  const gradient = SOURCE_COLOR[deal.source] || 'from-slate-500/90 to-slate-700/90'
+  const soft = SOURCE_SOFT[deal.source] || 'from-slate-50 to-slate-100 dark:from-white/[.04] dark:to-white/[.02]'
+
+  return (
+    <a
+      href={deal.url}
+      target="_blank"
+      rel="noopener noreferrer nofollow"
+      className="card group flex flex-col overflow-hidden animate-fade-up"
+      style={{ animationDelay: `${Math.min(index, 12) * 18}ms` }}
+      title={deal.title}
+    >
+      <div className="relative aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-white/[.04]">
+        <Fallback label={deal.source_label} gradient={gradient} soft={soft} />
+        {deal.thumbnail ? (
+          <img
+            src={deal.thumbnail}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            onError={(e) => {
+              e.currentTarget.remove()
+            }}
+            className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.035]"
+          />
+        ) : null}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent opacity-70" />
+
+        <span className={`absolute left-2 top-2 inline-flex items-center rounded-md bg-gradient-to-br ${gradient} px-1.5 py-1 text-[11px] font-bold leading-none text-white shadow-sm backdrop-blur`}>
+          {deal.source_label}
+        </span>
+        {deal.mall && deal.mall !== '기타' ? (
+          <span className="absolute right-2 top-2 inline-flex items-center rounded-md bg-white/90 px-1.5 py-1 text-[11px] font-semibold leading-none text-slate-700 shadow-sm backdrop-blur dark:bg-slate-900/80 dark:text-slate-200">
+            {deal.mall}
+          </span>
+        ) : null}
+      </div>
+
+      <div className="flex flex-1 flex-col gap-2 p-3">
+        <h3 className="line-clamp-2 text-[13.5px] font-semibold leading-[1.45] tracking-[-.01em] text-slate-900 group-hover:text-orange-600 dark:text-slate-100 dark:group-hover:text-orange-300">
+          {deal.title}
+        </h3>
+
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-x-2 gap-y-0.5 pt-0.5">
+          <div className="min-w-0">
+            {price ? (
+              <div className="whitespace-nowrap text-[14px] font-extrabold tracking-[-.02em] text-rose-600 sm:text-[15.5px] dark:text-rose-400">
+                {price}
+              </div>
+            ) : (
+              <div className="text-[12px] font-medium text-slate-400 dark:text-slate-500">가격 정보 없음</div>
+            )}
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            {deal.category && deal.category !== '기타' ? (
+              <span className="badge bg-slate-100 text-slate-500 dark:bg-white/[.06] dark:text-slate-400">
+                {deal.category}
+              </span>
+            ) : null}
+            <span className="text-[11.5px] tabular-nums text-slate-400 dark:text-slate-500">{timeAgo(deal.posted_at)}</span>
+          </div>
+        </div>
+      </div>
+    </a>
+  )
+}

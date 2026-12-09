@@ -1,0 +1,10 @@
+node_modules/
+dist/
+miniapp-preview/
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.tmp/

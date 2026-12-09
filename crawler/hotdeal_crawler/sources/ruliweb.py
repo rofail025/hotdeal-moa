@@ -1,0 +1,45 @@
+"""루리웹 (bbs.ruliweb.com) 유저 핫딜/예판 게시판."""
+from __future__ import annotations
+
+from ..base import BaseSource, abs_url, clean, native_from, soup_of
+from ..models import Deal
+from ..normalize import parse_when
+
+
+class RuliwebSource(BaseSource):
+    key = "ruliweb"
+    label = "루리웹"
+    list_urls = ("https://bbs.ruliweb.com/market/board/1020",)
+    use_jina = True          # the site drops packets from outside Korea
+    native_patterns = (r"/read/(\d+)",)
+
+    def parse(self, html: str, url: str) -> list[Deal]:
+        s = soup_of(html)
+        deals: list[Deal] = []
+        for row in s.select("table.board_list_table tr.table_body"):
+            classes = " ".join(row.get("class") or [])
+            if "notice" in classes or "daewon_ad" in classes:
+                continue
+            subject = row.select_one("td.subject a.subject_link")
+            if not subject:
+                continue
+            title = clean(subject.get_text(" "))
+            href = abs_url(url, subject.get("href"))
+            if not title or "통합 공지" in title or "이용 규칙" in title:
+                continue
+            time_cell = row.select_one("td.time")
+            posted = parse_when(clean(time_cell.get_text()) if time_cell else None)
+            deals.append(
+                Deal(
+                    source=self.key,
+                    source_label=self.label,
+                    native_id=native_from(href, self.native_patterns),
+                    title=title,
+                    url=href,
+                    thumbnail=None,
+                    posted_at=posted,
+                    mall="",
+                    category="",
+                )
+            )
+        return deals
