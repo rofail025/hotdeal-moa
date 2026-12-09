@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-10T06:16:37+09:00",
- "total": 300,
+ "updated_at": "2026-12-10T06:31:44+09:00",
+ "total": 299,
  "sources_total": 7,
  "sources_ok": 5,
  "sources_failed": 2,
@@ -13,7 +13,7 @@
    "method": "direct",
    "url": "https://www.ppomppu.co.kr/zboard/zboard.php?id=ppomppu",
    "error": null,
-   "elapsed": 2.44
+   "elapsed": 2.46
   },
   {
    "name": "ruliweb",
@@ -33,7 +33,7 @@
    "method": "direct",
    "url": "https://www.clien.net/service/board/jirum",
    "error": null,
-   "elapsed": 0.56
+   "elapsed": 0.57
   },
   {
    "name": "arca",
@@ -43,7 +43,7 @@
    "method": "direct",
    "url": "https://arca.live/b/hotdeal",
    "error": null,
-   "elapsed": 0.44
+   "elapsed": 0.45
   },
   {
    "name": "dogdrip",
@@ -53,7 +53,7 @@
    "method": null,
    "url": "https://www.dogdrip.net/hotdeal",
    "error": "https://www.dogdrip.net/hotdeal → HTTP 403 / jina: HTTP 401 {\"data\":null,\"code\":401,\"name\":\"AuthenticationRequiredError\",\"status\":40103,\"message\":\"You have been blocked from perfor",
-   "elapsed": 0.14
+   "elapsed": 0.15
   },
   {
    "name": "eomisae",
@@ -63,7 +63,7 @@
    "method": "direct",
    "url": "https://eomisae.co.kr/rt/rss",
    "error": null,
-   "elapsed": 1.37
+   "elapsed": 1.39
   },
   {
    "name": "mamibebe",
@@ -73,7 +73,7 @@
    "method": "direct",
    "url": "https://apis.naver.com/cafe-web/cafe2/ArticleListV2dot1.json?search.clubid=29434212&search.menuid=2&search.page=1&search.perPage=50",
    "error": null,
-   "elapsed": 1.29
+   "elapsed": 1.33
   }
  ]
 }
