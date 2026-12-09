@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-10T01:51:15+09:00",
- "total": 269,
+ "updated_at": "2026-12-10T01:55:16+09:00",
+ "total": 271,
  "sources_total": 11,
  "sources_ok": 7,
  "sources_failed": 4,
@@ -13,7 +13,7 @@
    "method": "direct",
    "url": "https://www.ppomppu.co.kr/rss.php?id=ppomppu",
    "error": null,
-   "elapsed": 0.43
+   "elapsed": 0.69
   },
   {
    "name": "ruliweb",
@@ -23,7 +23,7 @@
    "method": "direct",
    "url": "https://bbs.ruliweb.com/market/board/1020",
    "error": null,
-   "elapsed": 0.97
+   "elapsed": 1.07
   },
   {
    "name": "clien",
@@ -33,7 +33,7 @@
    "method": "direct",
    "url": "https://www.clien.net/service/board/jirum",
    "error": null,
-   "elapsed": 0.95
+   "elapsed": 0.96
   },
   {
    "name": "dealbada",
@@ -43,7 +43,7 @@
    "method": "direct",
    "url": "https://www.dealbada.com/bbs/board.php?bo_table=deal_domestic",
    "error": null,
-   "elapsed": 5.14
+   "elapsed": 4.52
   },
   {
    "name": "quasarzone",
@@ -53,7 +53,7 @@
    "method": "jina",
    "url": "https://quasarzone.com/bbs/qb_saleinfo",
    "error": "Cloudflare 봇 차단(JS 챌린지) — 일반 HTTP 요청으로는 접근 불가",
-   "elapsed": 0.35
+   "elapsed": 0.44
   },
   {
    "name": "fmkorea",
@@ -63,7 +63,7 @@
    "method": "jina",
    "url": "https://www.fmkorea.com/hotdeal",
    "error": "에펨코리아 보안 시스템(HTTP 430, IP 기반 CAPTCHA) — 해외/데이터센터 IP 차단",
-   "elapsed": 0.87
+   "elapsed": 1.9
   },
   {
    "name": "arca",
@@ -73,7 +73,7 @@
    "method": null,
    "url": "https://arca.live/b/hotdeal",
    "error": "https://arca.live/b/hotdeal → HTTP 403",
-   "elapsed": 0.05
+   "elapsed": 0.09
   },
   {
    "name": "dogdrip",
@@ -83,7 +83,7 @@
    "method": "direct",
    "url": "https://www.dogdrip.net/hotdeal",
    "error": null,
-   "elapsed": 0.41
+   "elapsed": 0.26
   },
   {
    "name": "eomisae",
@@ -93,7 +93,7 @@
    "method": "direct",
    "url": "https://eomisae.co.kr/fs/rss",
    "error": null,
-   "elapsed": 0.87
+   "elapsed": 1.02
   },
   {
    "name": "coolenjoy",
@@ -103,7 +103,7 @@
    "method": null,
    "url": "https://www.coolenjoy.net/bbs/jirum",
    "error": "https://www.coolenjoy.net/bbs/jirum → Timeout: Failed to perform, curl: (28) Operation timed out after 25001 milliseconds with 0 bytes received. See https://curl.se/li / jina: HTTP 422 {\"data\":null,\"code\":422,\"name\":\"AssertionFailureError\",\"status\":42206,\"message\":\"Request failed: Timeout was reached\",\"r",
-   "elapsed": 66.59
+   "elapsed": 59.21
   },
   {
    "name": "mamibebe",
@@ -113,7 +113,7 @@
    "method": "direct",
    "url": "https://apis.naver.com/cafe-web/cafe2/ArticleListV2dot1.json?search.clubid=29434212&search.menuid=2&search.page=1&search.perPage=50",
    "error": null,
-   "elapsed": 1.24
+   "elapsed": 1.66
   }
  ]
 }
