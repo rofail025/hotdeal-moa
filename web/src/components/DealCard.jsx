@@ -74,6 +74,9 @@ function Fallback({ label, gradient, soft }) {
 }
 
 export default function DealCard({ deal, index = 0 }) {
+  // rel 에 noreferrer 를 쓰면 Referer 없이 요청이 가는데, 뽐뿌는 Referer 없는
+  // 접근을 403 으로 막습니다(2026-12 확인).  새 탭 보안(noopener)은 그대로 두고
+  // Referer 만 남겨 카드가 실제로 열리게 합니다.
   const price = formatPrice(deal.price_num, deal.price_text)
   const badge = SOURCE_BADGE[deal.source] || 'bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-300'
   const gradient = SOURCE_COLOR[deal.source] || 'from-slate-500/90 to-slate-700/90'
@@ -83,7 +86,7 @@ export default function DealCard({ deal, index = 0 }) {
     <a
       href={deal.url}
       target="_blank"
-      rel="noopener noreferrer nofollow"
+      rel="noopener nofollow"
       className="card group flex flex-col overflow-hidden animate-fade-up"
       style={{ animationDelay: `${Math.min(index, 12) * 18}ms` }}
       title={deal.title}
