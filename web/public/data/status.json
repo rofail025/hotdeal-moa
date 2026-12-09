@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-09T21:10:30+09:00",
- "total": 164,
+ "updated_at": "2026-12-09T22:02:31+09:00",
+ "total": 188,
  "sources_total": 10,
  "sources_ok": 7,
  "sources_failed": 3,
@@ -23,7 +23,7 @@
    "method": "jina",
    "url": "https://bbs.ruliweb.com/market/board/1020",
    "error": null,
-   "elapsed": 51.55
+   "elapsed": 52.79
   },
   {
    "name": "clien",
@@ -43,7 +43,7 @@
    "method": "direct",
    "url": "https://www.dealbada.com/bbs/board.php?bo_table=deal_domestic",
    "error": null,
-   "elapsed": 3.6
+   "elapsed": 1.66
   },
   {
    "name": "quasarzone",
@@ -53,7 +53,7 @@
    "method": "jina",
    "url": "https://quasarzone.com/bbs/qb_saleinfo",
    "error": "Cloudflare 봇 차단(JS 챌린지) — 일반 HTTP 요청으로는 접근 불가",
-   "elapsed": 0.29
+   "elapsed": 0.52
   },
   {
    "name": "fmkorea",
@@ -63,7 +63,7 @@
    "method": "jina",
    "url": "https://www.fmkorea.com/hotdeal",
    "error": "에펨코리아 보안 시스템(HTTP 430, IP 기반 CAPTCHA) — 해외/데이터센터 IP 차단",
-   "elapsed": 0.76
+   "elapsed": 0.78
   },
   {
    "name": "arca",
@@ -73,7 +73,7 @@
    "method": "direct",
    "url": "https://arca.live/b/hotdeal",
    "error": null,
-   "elapsed": 0.5
+   "elapsed": 0.64
   },
   {
    "name": "dogdrip",
@@ -83,7 +83,7 @@
    "method": "jina",
    "url": "https://www.dogdrip.net/hotdeal",
    "error": null,
-   "elapsed": 0.31
+   "elapsed": 0.48
   },
   {
    "name": "eomisae",
@@ -93,7 +93,7 @@
    "method": "jina",
    "url": "https://eomisae.co.kr/fs/rss",
    "error": null,
-   "elapsed": 0.81
+   "elapsed": 2.14
   },
   {
    "name": "coolenjoy",
@@ -103,7 +103,7 @@
    "method": null,
    "url": "https://www.coolenjoy.net/bbs/jirum",
    "error": "https://www.coolenjoy.net/bbs/jirum → Timeout: Failed to perform, curl: (28) Operation timed out after 25001 milliseconds with 0 bytes received. See https://curl.se/li / jina: HTTP 422 {\"data\":null,\"code\":422,\"name\":\"AssertionFailureError\",\"status\":42206,\"message\":\"Request failed: Timeout was reached\",\"r",
-   "elapsed": 66.47
+   "elapsed": 68.52
   }
  ]
 }
