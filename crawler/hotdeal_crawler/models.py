@@ -47,8 +47,9 @@ class Deal:
     def to_dict(self) -> dict:
         d = asdict(self)
         d.pop("native_id", None)
-        d.pop("raw_category", None)
         d["id"] = self.id
         d["posted_at"] = iso(self.posted_at)
         d["crawled_at"] = iso(self.crawled_at)
+        # 게시판이 알려 준 말머리는 다음 크롤링에서 이월 딜을 다시 분류할 때
+        # 쓰이므로 JSON에도 남깁니다.
         return d

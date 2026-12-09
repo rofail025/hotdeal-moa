@@ -1,20 +1,29 @@
 """어미새 (eomisae.co.kr) 쇼핑정보 계열 게시판.
 
 The board list is rendered by JavaScript and the site refuses non-Korean
-data-centre IPs (it answers a "해외 IP 인증" page), so the RSS feeds are the only
-steadier source and the fetch goes through the reader proxy.
+data-centre IPs (it answers a "해외 IP 인증" page), so every page is fetched
+through the reader proxy.
 
-Board feeds that matter for deals:
+Sources, in the order the crawler reads them:
 
+* ``/rt/rss`` — 기타정보.  This is where most of the day-to-day deal posts go
+  and it is normally the freshest one.
 * ``/fs/rss`` — 쇼핑정보(인기정보).  Only posts that were promoted to the
   popular list appear here, so in a quiet evening this feed can sit for hours
   on the same newest post.
-* ``/rt/rss`` — 기타정보.  This is where most of the day-to-day deal posts go
-  and it is normally the freshest one.
 * ``/rss`` — the site-wide newest 20 posts.  ``/os`` (패션정보) and ``/al``
   (전체글) have their feed locked ("피드 기능이 잠겨 있습니다"), so this
   aggregate feed is the only way those boards' posts reach the crawler.
   It also carries 구매인증(/fi2) and 커뮤니티 posts, which are dropped below.
+* ``/rt`` and ``/fs`` board pages — the RSS carries no image, but the board
+  list renders one thumbnail per card (``div.rt_area img.tmb``).  They are
+  read last: a post that is already here from the feed only takes the picture
+  (`base._fill_missing`), so the precise RSS publish time is kept.
+
+A post whose picture is missing from both places still gets the thumbnail URL
+the board itself would use — ``/files/thumbnails/<글번호 끝 3자리>/…/300x300.crop.jpg``
+— so 카드에 사진이 뜹니다.  사진이 없는 글은 그 주소가 404 이고 화면은 기본
+그라데이션으로 대신 보여 줍니다.
 """
 from __future__ import annotations
 
@@ -22,9 +31,22 @@ from urllib.parse import urlparse
 
 from bs4 import BeautifulSoup
 
-from ..base import BaseSource, clean, native_from
+from ..base import BaseSource, clean, img_url, native_from, soup_of
 from ..models import Deal, now_kst
 from ..normalize import parse_when
+
+THUMB = "https://img.eomisae.co.kr/files/thumbnails/{path}/300x300.crop.jpg"
+
+
+def thumb_for(srl: str) -> str | None:
+    """글번호 -> 썸네일 주소.  번호를 뒤에서 3자리씩 끊어 뒤집은 경로입니다.
+
+    예: 215278521 -> files/thumbnails/521/278/215/300x300.crop.jpg
+    """
+    if not srl or not srl.isdigit():
+        return None
+    chunks = [srl[max(0, i - 3):i] for i in range(len(srl), 0, -3)]
+    return THUMB.format(path="/".join(chunks))
 
 
 class EomisaeSource(BaseSource):
@@ -34,6 +56,8 @@ class EomisaeSource(BaseSource):
         "https://eomisae.co.kr/rt/rss",   # 기타정보 — 하루 대부분의 딜 글이 올라오는 곳
         "https://eomisae.co.kr/fs/rss",   # 쇼핑정보(인기정보)
         "https://eomisae.co.kr/rss",      # 사이트 전체 최신글 (패션정보 보완)
+        "https://eomisae.co.kr/rt",       # 게시판 목록 — 썸네일 보충
+        "https://eomisae.co.kr/fs",       # 게시판 목록 — 썸네일 보충
     )
     use_jina = True
     referer = "https://eomisae.co.kr/"
@@ -51,8 +75,33 @@ class EomisaeSource(BaseSource):
         parts = [p for p in urlparse(link).path.split("/") if p]
         return len(parts) >= 2 and parts[0] in self.DEAL_BOARDS
 
+    # ------------------------------------------------------------------ #
+    def crawl(self, fetcher, limit: int = 60):
+        result = super().crawl(fetcher, limit=limit)
+        # 목록 페이지까지 봤는데도 사진이 없는 글은, 게시판이 쓰는 썸네일 주소를
+        # 글번호로 만들어 둡니다.  사진이 없는 글은 그 주소가 404 라서 화면에서는
+        # 카드가 기본 그라데이션으로 대신 보입니다.
+        filled = 0
+        for deal in result.deals:
+            if not deal.thumbnail:
+                deal.thumbnail = thumb_for(deal.native_id)
+                filled += 1
+        if filled:
+            print(f"    · {self.label}: 썸네일 주소 {filled}개 보충", flush=True)
+        return result
+
+    # ------------------------------------------------------------------ #
     def parse(self, html: str, url: str) -> list[Deal]:
-        soup = BeautifulSoup(html, "xml") if "<rss" in html[:400] else BeautifulSoup(html, "lxml")
+        if "<rss" in html[:400] or "<feed" in html[:400]:
+            return self.parse_rss(html, url)
+        return self.parse_list(html, url)
+
+    # ------------------------------------------------------------------ #
+    def parse_rss(self, html: str, url: str) -> list[Deal]:
+        try:
+            soup = BeautifulSoup(html, "xml")
+        except Exception:  # noqa: BLE001
+            soup = BeautifulSoup(html, "lxml")
         deals: list[Deal] = []
         for item in soup.find_all("item"):
             title_el = item.find("title")
@@ -69,15 +118,55 @@ class EomisaeSource(BaseSource):
             raw_cate = next((c for c in categories if c not in self.SKIP_CATEGORIES), None)
             pub = item.find("pubDate")
             posted = parse_when(pub.get_text() if pub else None)
+            srl = native_from(link, self.native_patterns)
             deals.append(
                 Deal(
                     source=self.key,
                     source_label=self.label,
-                    native_id=native_from(link, self.native_patterns),
+                    native_id=srl,
                     title=title,
                     url=link,
+                    thumbnail=None,
                     posted_at=posted or now_kst().replace(tzinfo=None),
                     raw_category=raw_cate,
+                    mall="",
+                    category="",
+                )
+            )
+        return deals
+
+    # ------------------------------------------------------------------ #
+    def parse_list(self, html: str, url: str) -> list[Deal]:
+        s = soup_of(html)
+        base = "https://eomisae.co.kr"
+        deals: list[Deal] = []
+        for card in s.select("div.rt_area"):
+            a = card.select_one("h3 a[href]") or card.select_one("a.pjax[href]")
+            if not a:
+                continue
+            href = a.get("href") or ""
+            if not self._deal_board(href):
+                continue
+            title = clean(a.get_text(" "))
+            link = href if href.startswith("http") else base + href
+            if not title or title.startswith(self.SKIP_TITLE_PREFIX):
+                continue
+            srl = native_from(link, self.native_patterns)
+            thumb = card.select_one("img.tmb")
+            # 목록에는 날짜(26.12.10)만 있고 시각이 없습니다.  RSS 가 같은 글의
+            # 정확한 작성시각을 주므로, 여기서는 날짜만 채워 두고 중복 병합에서
+            # RSS 쪽이 먼저 잡히도록 list_urls 순서를 RSS → 목록으로 둡니다.
+            date_el = card.select_one("div.card_content p span:last-of-type")
+            posted = parse_when(clean(date_el.get_text())) if date_el else None
+            deals.append(
+                Deal(
+                    source=self.key,
+                    source_label=self.label,
+                    native_id=srl,
+                    title=title,
+                    url=link,
+                    thumbnail=img_url(url, thumb.get("src") if thumb else None) or thumb_for(srl),
+                    posted_at=posted,
                     mall="",
                     category="",
                 )

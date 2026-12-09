@@ -12,7 +12,7 @@ from .base import SourceResult
 from .fetch import Fetcher
 from .models import Deal, iso, now_kst
 from .normalize import canonical_mall, detect_category, parse_price
-from .sources import all_sources, get_sources
+from .sources import all_sources, get_sources, thumbnail_for
 
 MERGED_FILE = "deals.json"
 STATUS_FILE = "status.json"
@@ -128,6 +128,7 @@ def merge_with_previous(deals: list[Deal], previous: list[dict], keep_hours: int
                 thumbnail=raw.get("thumbnail"),
                 posted_at=posted.replace(tzinfo=None) if posted else None,
                 crawled_at=now_kst(),
+                raw_category=raw.get("raw_category"),
             )
         except KeyError:
             continue
@@ -153,6 +154,15 @@ def write_outputs(
         previous = _load_previous(out_dir / MERGED_FILE)
         deals = merge_with_previous(deals, previous, cap=cap,
                                     allowed_sources={cls.key for cls in all_sources()})
+
+    # 이월된 딜을 포함해 전부 지금의 분류기로 다시 분류합니다.  그래야 예전에
+    # "기타"로 저장됐던 글이, 키워드 사전을 늘린 뒤 다음 크롤링에서 바로 제
+    # 카테고리로 바뀝니다.
+    for deal in deals:
+        deal.category = ""
+        normalize_deal(deal)
+        if not deal.thumbnail:
+            deal.thumbnail = thumbnail_for(deal.source, deal.native_id)
 
     total = len(deals)
     payload = {

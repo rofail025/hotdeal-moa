@@ -22,6 +22,16 @@ class SourceBlocked(Exception):
     """Raised by a source when the site itself refuses the crawl (bot check / IP block)."""
 
 
+_FILL_FIELDS = ("thumbnail", "raw_category", "price_text", "price_num", "mall", "comments")
+
+
+def _fill_missing(keep: Deal, other: Deal) -> None:
+    """`keep` stays, but takes over what it lacks (썸네일·말머리 등) from a duplicate."""
+    for name in _FILL_FIELDS:
+        if not getattr(keep, name, None) and getattr(other, name, None):
+            setattr(keep, name, getattr(other, name))
+
+
 @dataclass
 class SourceResult:
     name: str
@@ -157,16 +167,22 @@ class BaseSource:
             except Exception as exc:  # noqa: BLE001
                 errors.append(f"parse {url} → {type(exc).__name__}: {exc}")
 
-        # de-duplicate on url / id, keep newest
-        # (some boards list the same post twice — once in a “인기” block and once
-        # in the normal list — with a different href but the same post id)
-        seen: set[str] = set()
+        # de-duplicate on url / id, keep the first (newest) copy but fill in what
+        # that copy is missing from the later ones.  Boards list the same post
+        # twice (a "인기" block and the normal list, a RSS feed and the board
+        # page) and often only one of the two carries the thumbnail or 말머리.
+        index: dict[str, Deal] = {}
         unique: list[Deal] = []
         for deal in deals:
             keys = [k for k in (deal.url, deal.id) if k]
-            if any(k in seen for k in keys):
+            dup = next((index[k] for k in keys if k in index), None)
+            if dup is not None:
+                _fill_missing(dup, deal)
+                for k in keys:
+                    index.setdefault(k, dup)
                 continue
-            seen.update(keys)
+            for k in keys:
+                index[k] = deal
             unique.append(deal)
 
         unique.sort(key=lambda d: (d.posted_at is not None, d.posted_at or now_kst()), reverse=True)

@@ -49,10 +49,13 @@ class DogdripSource(BaseSource):
                 time_text = clean(holder.get_text(" ") if holder else "")
             posted = parse_when(time_text) or parse_when(clean(li.get_text(" ")))
 
-            badge = li.select_one("div.list-meta span.text-muted")
-            raw_cate = clean(badge.get_text()) if badge else None
-            if raw_cate:
-                raw_cate = raw_cate.strip("[]") or None
+            badge = None
+            for span in li.select("div.list-meta span.text-muted"):
+                text = clean(span.get_text())
+                if text.startswith("[") and text.endswith("]"):
+                    badge = text.strip("[]").strip()
+                    break
+            raw_cate = badge or None
 
             thumb = li.select_one("img.ed.webzine-thumbnail")
             deals.append(

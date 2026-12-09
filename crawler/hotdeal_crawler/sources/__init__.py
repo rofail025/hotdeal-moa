@@ -49,6 +49,26 @@ def iter_keys() -> Iterator[str]:
         yield key
 
 
+def thumbnail_for(source: str, native_id: str) -> str | None:
+    """글번호만으로 썸네일 주소를 만들 수 있는 게시판이면 그 주소를 돌려준다.
+
+    목록 페이지가 막혀 RSS 로만 수집했거나, 예전 크롤링에서 썸네일 없이 저장된
+    글을 이월해 올 때 씁니다(뽐뿌 · 어미새).  사진이 없는 글은 이 주소가 404 라서
+    화면에서는 카드가 기본 그라데이션으로 대신 보입니다.
+    """
+    if not native_id:
+        return None
+    if source == "ppomppu":
+        from .ppomppu import thumb_for
+
+        return thumb_for(str(native_id))
+    if source == "eomisae":
+        from .eomisae import thumb_for
+
+        return thumb_for(str(native_id))
+    return None
+
+
 from . import (  # noqa: E402,F401  (import for side effect: registration)
     arca,
     clien,
@@ -80,4 +100,4 @@ def _autoregister() -> None:
 
 _autoregister()
 
-__all__ = ["register", "all_sources", "get_sources", "iter_keys"]
+__all__ = ["register", "all_sources", "get_sources", "iter_keys", "thumbnail_for"]

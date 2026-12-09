@@ -1,4 +1,9 @@
-"""루리웹 (bbs.ruliweb.com) 유저 핫딜/예판 게시판."""
+"""루리웹 (bbs.ruliweb.com) 유저 핫딜/예판 게시판.
+
+목록의 `구분` 칸(`td.divsn`)이 말머리입니다 — 음식, 상품권, 게임S/W, PC/하드웨어,
+취미용품 … .  같은 글이 위 "BEST" 블록과 아래 일반 목록에 두 번 나오는데 앞의 것은
+구분이 BEST 라서, 나중 복사본에서 말머리를 채워 넣습니다(base._fill_missing).
+"""
 from __future__ import annotations
 
 from ..base import BaseSource, abs_url, clean, native_from, soup_of
@@ -29,6 +34,10 @@ class RuliwebSource(BaseSource):
                 continue
             time_cell = row.select_one("td.time")
             posted = parse_when(clean(time_cell.get_text()) if time_cell else None)
+            divsn = row.select_one("td.divsn")
+            raw_cate = clean(divsn.get_text(" ")) if divsn else ""
+            if raw_cate in ("공지", "AD", "BEST", ""):
+                raw_cate = None
             deals.append(
                 Deal(
                     source=self.key,
@@ -38,6 +47,7 @@ class RuliwebSource(BaseSource):
                     url=href,
                     thumbnail=None,
                     posted_at=posted,
+                    raw_category=raw_cate,
                     mall="",
                     category="",
                 )
