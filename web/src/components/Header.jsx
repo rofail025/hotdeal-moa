@@ -47,7 +47,7 @@ export default function Header({ query, onQuery, theme, onToggleTheme, stats }) 
             </span>
             <span className="flex flex-col leading-none">
               <span className="text-[17px] font-extrabold tracking-[-.03em] text-slate-900 dark:text-white">
-                핫딜모아
+                핫딜통
               </span>
               <span className="mt-0.5 hidden text-[11px] font-medium text-slate-400 sm:block dark:text-slate-500">
                 커뮤니티 핫딜 한 번에

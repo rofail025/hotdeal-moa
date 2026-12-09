@@ -284,7 +284,7 @@ export default function App() {
         <footer className="mt-14 border-t border-slate-200 pt-6 dark:border-white/10">
           <div className="flex flex-wrap items-start justify-between gap-6">
             <div>
-              <p className="text-[12.5px] font-bold text-slate-700 dark:text-slate-200">핫딜모아</p>
+              <p className="text-[12.5px] font-bold text-slate-700 dark:text-slate-200">핫딜통</p>
               <p className="mt-1 max-w-md text-[11.5px] leading-relaxed text-slate-400 dark:text-slate-500">
                 각 커뮤니티의 핫딜을 제목·가격·쇼핑몰만 모아 보여줍니다. 카드를 누르면 원문 게시글로 이동하며,
                 내용과 가격의 최종 확인은 원문에서 해주세요. 모든 게시물의 권리는 원 작성자에게 있습니다.
