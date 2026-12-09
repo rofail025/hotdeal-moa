@@ -25,6 +25,7 @@ def all_sources() -> list[type[BaseSource]]:
     order = [
         "ppomppu", "ruliweb", "clien", "dealbada", "quasarzone",
         "fmkorea", "arca", "dogdrip", "eomisae", "coolenjoy",
+        "mamibebe",
     ]
     return [_REGISTRY[k] for k in order if k in _REGISTRY] + [
         _REGISTRY[k] for k in sorted(_REGISTRY) if k not in order
@@ -52,6 +53,7 @@ from . import (  # noqa: E402,F401  (import for side effect: registration)
     dogdrip,
     eomisae,
     fmkorea,
+    mamibebe,
     ppomppu,
     quasarzone,
     ruliweb,
@@ -69,7 +71,7 @@ def _autoregister() -> None:
 
     package = __name__
     for module_name in ("arca", "clien", "coolenjoy", "dealbada", "dogdrip", "eomisae",
-                        "fmkorea", "ppomppu", "quasarzone", "ruliweb"):
+                        "fmkorea", "mamibebe", "ppomppu", "quasarzone", "ruliweb"):
         module = importlib.import_module(f"{package}.{module_name}")
         for _, obj in inspect.getmembers(module, inspect.isclass):
             if issubclass(obj, BaseSource) and obj is not BaseSource and obj.key:

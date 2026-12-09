@@ -38,6 +38,7 @@ class Deal:
     posted_at: Optional[datetime] = None
     crawled_at: datetime = field(default_factory=now_kst)
     raw_category: Optional[str] = None
+    comments: Optional[int] = None   # 댓글 수 (알려 주는 소스만, 예: 맘이베베)
 
     @property
     def id(self) -> str:

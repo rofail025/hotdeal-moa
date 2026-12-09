@@ -11,6 +11,7 @@ const SOURCE_COLOR = {
   dogdrip: 'from-slate-600/90 to-slate-800/90',
   eomisae: 'from-cyan-500/90 to-sky-600/90',
   coolenjoy: 'from-red-500/90 to-orange-600/90',
+  mamibebe: 'from-fuchsia-500/90 to-pink-600/90',
 }
 
 const SOURCE_BADGE = {
@@ -24,6 +25,7 @@ const SOURCE_BADGE = {
   dogdrip: 'bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-300',
   eomisae: 'bg-cyan-50 text-cyan-700 dark:bg-cyan-500/15 dark:text-cyan-300',
   coolenjoy: 'bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300',
+  mamibebe: 'bg-fuchsia-50 text-fuchsia-700 dark:bg-fuchsia-500/15 dark:text-fuchsia-300',
 }
 
 export function Thumb({ deal, className = '' }) {
@@ -56,6 +58,7 @@ const SOURCE_SOFT = {
   dogdrip: 'from-slate-50 to-slate-100/80 dark:from-white/[.04] dark:to-white/[.02]',
   eomisae: 'from-cyan-50 to-cyan-100/70 dark:from-cyan-500/10 dark:to-cyan-500/5',
   coolenjoy: 'from-red-50 to-red-100/70 dark:from-red-500/10 dark:to-red-500/5',
+  mamibebe: 'from-fuchsia-50 to-pink-100/70 dark:from-fuchsia-500/10 dark:to-fuchsia-500/5',
 }
 
 function Fallback({ label, gradient, soft }) {
