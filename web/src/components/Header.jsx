@@ -35,16 +35,7 @@ export default function Header({ query, onQuery, theme, onToggleTheme, stats }) 
       <div className="mx-auto flex max-w-6xl flex-col gap-2.5 px-4 py-3">
         <div className="flex items-center gap-3">
           <a href="./" className="flex shrink-0 items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-orange-500 to-rose-500 shadow-sm">
-              <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none" aria-hidden="true">
-                <path
-                  d="M13.5 2.5c.6 3.5-1.4 5.2-2.8 6.7C9 11 7.5 12.6 7.5 15a4.5 4.5 0 0 0 9 0c0-1.6-.7-3-1.5-4 .2 1.9-.8 3-1.8 3.4.9-2.6.7-6.1.3-11.9Z"
-                  stroke="white"
-                  strokeWidth="1.6"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
+            <img src="/logo.png" alt="핫딜통" className="h-9 w-9 shrink-0 object-contain" />
             <span className="flex flex-col leading-none">
               <span className="text-[17px] font-extrabold tracking-[-.03em] text-slate-900 dark:text-white">
                 핫딜통
