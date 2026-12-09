@@ -1,6 +1,6 @@
 # 🔥 핫딜모아 (hotdeal-moa)
 
-한국 커뮤니티 11곳의 핫딜을 15분마다 모아서, 커뮤니티 기능 없이 **제목·가격·쇼핑몰·썸네일만** 보여주는 사이트입니다.
+한국 커뮤니티 7곳의 핫딜을 15분마다 모아서, 커뮤니티 기능 없이 **제목·가격·쇼핑몰·썸네일만** 보여주는 사이트입니다.
 카드를 누르면 원문 게시글로 이동합니다. (DB 없음 · 정적 JSON · Vercel 무료 배포)
 
 ```
@@ -19,13 +19,13 @@ hotdeal-site/
 │           ├── ppomppu.py       뽐뿌 (RSS)
 │           ├── ruliweb.py       루리웹
 │           ├── clien.py         클리앙
-│           ├── quasarzone.py    퀘이사존
-│           ├── fmkorea.py       에펨코리아
 │           ├── arca.py          아카라이브
 │           ├── dogdrip.py       개드립
 │           ├── eomisae.py       어미새 (RSS: 인기정보 · 기타정보 · 전체)
-│           ├── coolenjoy.py     쿨엔조이
-│           └── mamibebe.py      맘이베베 카페 핫딜방 (네이버 카페 JSON API)
+│           ├── mamibebe.py      맘이베베 카페 핫딜방 (네이버 카페 JSON API)
+│           ├── quasarzone.py    퀘이사존 (미등록 · 보관)
+│           ├── fmkorea.py       에펨코리아 (미등록 · 보관)
+│           └── coolenjoy.py     쿨엔조이 (미등록 · 보관)
 ├── web/                         React + Vite + Tailwind 프론트엔드
 │   ├── public/data/deals.json   ← 크롤러가 만드는 데이터
 │   ├── public/data/status.json  ← 사이트별 수집 성공/실패 요약
@@ -51,7 +51,7 @@ hotdeal-site/
 cd crawler
 pip install -r requirements.txt
 python run.py                 # web/public/data/ 아래에 deals.json, status.json 생성
-python tests/test_normalize.py   # 가격·쇼핑몰·카테고리·시간 정규화 테스트 (24개 항목)
+python tests/test_normalize.py   # 가격·쇼핑몰·카테고리·시간 정규화 테스트 (29개 항목)
 
 # 2) 프론트엔드 (Node 18+)
 cd ../web
@@ -125,7 +125,9 @@ class MySiteSource(BaseSource):
 2. `sources/__init__.py` 의 `_autoregister()` 목록에 모듈 이름을 추가합니다.
 3. 사이트 표시 순서는 `sources/__init__.py` 의 `order` 리스트에서 정합니다.
 
-## 차단되는 사이트 (2026-12 기준 실제 결과)
+## 수집 사이트 (2026-12 기준 실제 결과)
+
+현재 활성 7곳 모두 수집에 성공합니다.
 
 | 사이트 | 상태 | 이유 |
 |---|---|---|
@@ -135,12 +137,13 @@ class MySiteSource(BaseSource):
 | 아카라이브 | ✅ | 직접 요청 (GitHub Actions 러너 IP에서 403 → 리더 프록시 폴백) |
 | 개드립 | ✅ | Cloudflare → 리더 프록시 경유 |
 | 어미새 | ✅ | 해외 IP 403 → 리더 프록시 + RSS (인기정보·기타정보·전체 최신글) |
-| 퀘이사존 | ⛔ | Cloudflare JS 챌린지 (브라우저 없이는 통과 불가) |
-| 에펨코리아 | ⛔ | HTTP 430 보안 페이지(CAPTCHA), 해외/데이터센터 IP 차단 |
-| 쿨엔조이 | ⛔ | 해외·데이터센터 IP 접속 자체가 타임아웃 |
 | 맘이베베 | ✅ | 네이버 카페 글목록 JSON API(`ArticleListV2dot1.json`) 직접 요청 |
 
-막힌 3곳은 파서를 미리 넣어 두었으므로, 국내 IP(프록시/VPS)나 실제 브라우저로 실행하면 그대로 살아납니다.
+퀘이사존 · 에펨코리아 · 쿨엔조이는 해외/데이터센터 IP를 막아둔 사이트라
+국내 IP나 실제 브라우저 없이는 수집이 불가능해, 활성 목록에서 빼 두었습니다.
+파서는 `sources/quasarzone.py` · `sources/fmkorea.py` · `sources/coolenjoy.py` 에
+그대로 남아 있고 `sources/__init__.py` 의 등록 목록에만 들어 있지 않습니다 —
+국내 서버(프록시/VPS)에서 돌릴 때 그 파일들의 모듈 이름을 등록 목록에 다시 넣으면 살아납니다.
 프록시는 `PROXY_URL` 환경변수로 넣으면 됩니다.
 
 ## 참고

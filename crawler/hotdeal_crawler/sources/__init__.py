@@ -3,6 +3,11 @@
 Importing this package imports every source module, and each module registers
 itself with `@register`.  To add a community, create `sources/<name>.py` with a
 `BaseSource` subclass and import it at the bottom of this file.
+
+`quasarzone.py` · `fmkorea.py` · `coolenjoy.py` are kept in the package but are
+NOT imported/registered: those three sites block foreign (GitHub Actions) IPs,
+so they are parked until the crawl runs from a Korean server.  To switch one
+back on, add its module name to the import list and to `_autoregister()` below.
 """
 from __future__ import annotations
 
@@ -23,8 +28,7 @@ def register(cls: type[BaseSource]) -> type[BaseSource]:
 def all_sources() -> list[type[BaseSource]]:
     # order = display order on the site
     order = [
-        "ppomppu", "ruliweb", "clien", "quasarzone",
-        "fmkorea", "arca", "dogdrip", "eomisae", "coolenjoy",
+        "ppomppu", "ruliweb", "clien", "arca", "dogdrip", "eomisae",
         "mamibebe",
     ]
     return [_REGISTRY[k] for k in order if k in _REGISTRY] + [
@@ -48,13 +52,10 @@ def iter_keys() -> Iterator[str]:
 from . import (  # noqa: E402,F401  (import for side effect: registration)
     arca,
     clien,
-    coolenjoy,
     dogdrip,
     eomisae,
-    fmkorea,
     mamibebe,
     ppomppu,
-    quasarzone,
     ruliweb,
 )
 
@@ -69,8 +70,8 @@ def _autoregister() -> None:
     import inspect
 
     package = __name__
-    for module_name in ("arca", "clien", "coolenjoy", "dogdrip", "eomisae",
-                        "fmkorea", "mamibebe", "ppomppu", "quasarzone", "ruliweb"):
+    for module_name in ("arca", "clien", "dogdrip", "eomisae",
+                        "mamibebe", "ppomppu", "ruliweb"):
         module = importlib.import_module(f"{package}.{module_name}")
         for _, obj in inspect.getmembers(module, inspect.isclass):
             if issubclass(obj, BaseSource) and obj is not BaseSource and obj.key:
