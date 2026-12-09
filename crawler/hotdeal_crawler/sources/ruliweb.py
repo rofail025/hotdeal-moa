@@ -24,7 +24,7 @@ class RuliwebSource(BaseSource):
             if not subject:
                 continue
             title = clean(subject.get_text(" "))
-            href = abs_url(url, subject.get("href"))
+            href = abs_url(url, subject.get("href")).rstrip("?")
             if not title or "통합 공지" in title or "이용 규칙" in title:
                 continue
             time_cell = row.select_one("td.time")

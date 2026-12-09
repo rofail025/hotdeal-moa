@@ -158,13 +158,15 @@ class BaseSource:
                 errors.append(f"parse {url} → {type(exc).__name__}: {exc}")
 
         # de-duplicate on url / id, keep newest
+        # (some boards list the same post twice — once in a “인기” block and once
+        # in the normal list — with a different href but the same post id)
         seen: set[str] = set()
         unique: list[Deal] = []
         for deal in deals:
-            key = deal.url or deal.id
-            if key in seen:
+            keys = [k for k in (deal.url, deal.id) if k]
+            if any(k in seen for k in keys):
                 continue
-            seen.add(key)
+            seen.update(keys)
             unique.append(deal)
 
         unique.sort(key=lambda d: (d.posted_at is not None, d.posted_at or now_kst()), reverse=True)

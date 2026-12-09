@@ -53,6 +53,27 @@ check("점 표기", parse_when("2026.12.04"), datetime(2026, 12, 4, 0, 0))
 check("시각만", parse_when("20:32", ref), datetime(2026, 12, 9, 20, 32))
 check("RSS 형식", parse_when("Wed, 09 Dec 2026 11:40:02 GMT"), datetime(2026, 12, 9, 20, 40, 2))
 check("ISO Z", parse_when("2026-12-09T11:45:25.000Z"), datetime(2026, 12, 9, 20, 45, 25))
+check("어제 시각", parse_when("어제 23:10", ref), datetime(2026, 12, 8, 23, 10))
+check("월-일 시각", parse_when("12-08 19:05", ref), datetime(2026, 12, 8, 19, 5))
+check("월/일 시각", parse_when("12/08 19:05", ref), datetime(2026, 12, 8, 19, 5))
+
+# --- 시간대 독립 -------------------------------------------------------------
+# CI(GitHub Actions)는 UTC, 로컬은 KST에서 돌기 때문에 ref 를 생략했을 때의
+# 기준 시각이 호스트 시간대에 끌려가면 “4분 전” 글이 9시간 전으로,
+# “00:34” 글이 하루 전으로 밀린다.
+from datetime import timedelta, timezone  # noqa: E402
+
+KST_TZ = timezone(timedelta(hours=9))
+now_kst = datetime.now(KST_TZ).replace(tzinfo=None)
+
+rel = parse_when("4 분 전")
+want_rel = now_kst - timedelta(minutes=4)
+CASES.append(("ref 생략 시 상대시간은 KST 기준",
+              "ok" if rel and abs((rel - want_rel).total_seconds()) <= 90 else rel, "ok"))
+
+clock_only = parse_when("00:34")
+want_clock = now_kst.replace(hour=0, minute=34, second=0, microsecond=0)
+CASES.append(("ref 생략 시 HH:MM 은 오늘(KST)", clock_only, want_clock))
 
 failed = 0
 for label, got, want in CASES:

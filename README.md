@@ -19,12 +19,11 @@ hotdeal-site/
 │           ├── ppomppu.py       뽐뿌 (RSS)
 │           ├── ruliweb.py       루리웹
 │           ├── clien.py         클리앙
-│           ├── dealbada.py      딜바다 (국내/해외)
 │           ├── quasarzone.py    퀘이사존
 │           ├── fmkorea.py       에펨코리아
 │           ├── arca.py          아카라이브
 │           ├── dogdrip.py       개드립
-│           ├── eomisae.py       어미새 (RSS)
+│           ├── eomisae.py       어미새 (RSS: 인기정보 · 기타정보 · 전체)
 │           ├── coolenjoy.py     쿨엔조이
 │           └── mamibebe.py      맘이베베 카페 핫딜방 (네이버 카페 JSON API)
 ├── web/                         React + Vite + Tailwind 프론트엔드
@@ -133,10 +132,9 @@ class MySiteSource(BaseSource):
 | 뽐뿌 | ✅ | 목록 페이지는 막혀 있지만 RSS(`rss.php?id=ppomppu`)로 수집 |
 | 루리웹 | ✅ | 해외 IP 패킷 차단 → 리더 프록시(r.jina.ai) 경유 |
 | 클리앙 | ✅ | 직접 요청 |
-| 딜바다 | ✅ | 직접 요청 (국내/해외 게시판) |
 | 아카라이브 | ✅ | 직접 요청 (GitHub Actions 러너 IP에서는 403이 뜨기도 함 → 프록시 경유 시 복구) |
 | 개드립 | ✅ | Cloudflare → 리더 프록시 경유 |
-| 어미새 | ✅ | 해외 IP 403 → 리더 프록시 + RSS |
+| 어미새 | ✅ | 해외 IP 403 → 리더 프록시 + RSS (인기정보·기타정보·전체 최신글) |
 | 퀘이사존 | ⛔ | Cloudflare JS 챌린지 (브라우저 없이는 통과 불가) |
 | 에펨코리아 | ⛔ | HTTP 430 보안 페이지(CAPTCHA), 해외/데이터센터 IP 차단 |
 | 쿨엔조이 | ⛔ | 해외·데이터센터 IP 접속 자체가 타임아웃 |

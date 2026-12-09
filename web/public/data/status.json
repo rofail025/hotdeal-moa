@@ -1,9 +1,9 @@
 {
- "updated_at": "2026-12-10T02:02:00+09:00",
- "total": 299,
- "sources_total": 11,
- "sources_ok": 6,
- "sources_failed": 5,
+ "updated_at": "2026-12-10T02:09:54+09:00",
+ "total": 303,
+ "sources_total": 10,
+ "sources_ok": 7,
+ "sources_failed": 3,
  "sources": [
   {
    "name": "ppomppu",
@@ -13,57 +13,47 @@
    "method": "direct",
    "url": "https://www.ppomppu.co.kr/rss.php?id=ppomppu",
    "error": null,
-   "elapsed": 0.64
+   "elapsed": 0.51
   },
   {
    "name": "ruliweb",
    "label": "루리웹",
-   "status": "error",
-   "count": 0,
-   "method": null,
+   "status": "ok",
+   "count": 28,
+   "method": "jina",
    "url": "https://bbs.ruliweb.com/market/board/1020",
-   "error": "https://bbs.ruliweb.com/market/board/1020 → Timeout: Failed to perform, curl: (28) Connection timed out after 25001 milliseconds. See https://curl.se/libcurl/c/libcurl-error / jina: HTTP 401 {\"data\":null,\"code\":401,\"name\":\"AuthenticationRequiredError\",\"status\":40103,\"message\":\"You have been blocked from perfor",
-   "elapsed": 51.28
+   "error": null,
+   "elapsed": 51.6
   },
   {
    "name": "clien",
    "label": "클리앙",
    "status": "ok",
-   "count": 31,
+   "count": 30,
    "method": "direct",
    "url": "https://www.clien.net/service/board/jirum",
    "error": null,
-   "elapsed": 0.76
-  },
-  {
-   "name": "dealbada",
-   "label": "딜바다",
-   "status": "ok",
-   "count": 14,
-   "method": "direct",
-   "url": "https://www.dealbada.com/bbs/board.php?bo_table=deal_domestic",
-   "error": null,
-   "elapsed": 2.2
+   "elapsed": 0.66
   },
   {
    "name": "quasarzone",
    "label": "퀘이사존",
-   "status": "error",
+   "status": "blocked",
    "count": 0,
-   "method": null,
+   "method": "jina",
    "url": "https://quasarzone.com/bbs/qb_saleinfo",
-   "error": "https://quasarzone.com/bbs/qb_saleinfo → HTTP 403 / jina: HTTP 401 {\"data\":null,\"code\":401,\"name\":\"AuthenticationRequiredError\",\"status\":40103,\"message\":\"You have been blocked from perfor",
-   "elapsed": 0.33
+   "error": "Cloudflare 봇 차단(JS 챌린지) — 일반 HTTP 요청으로는 접근 불가",
+   "elapsed": 0.5
   },
   {
    "name": "fmkorea",
    "label": "에펨코리아",
-   "status": "error",
+   "status": "blocked",
    "count": 0,
-   "method": null,
+   "method": "jina",
    "url": "https://www.fmkorea.com/hotdeal",
-   "error": "https://www.fmkorea.com/hotdeal → HTTP 430 / jina: HTTP 401 {\"data\":null,\"code\":401,\"name\":\"AuthenticationRequiredError\",\"status\":40103,\"message\":\"You have been blocked from perfor",
-   "elapsed": 0.43
+   "error": "에펨코리아 보안 시스템(HTTP 430, IP 기반 CAPTCHA) — 해외/데이터센터 IP 차단",
+   "elapsed": 1.03
   },
   {
    "name": "arca",
@@ -73,27 +63,27 @@
    "method": "direct",
    "url": "https://arca.live/b/hotdeal",
    "error": null,
-   "elapsed": 0.37
+   "elapsed": 0.33
   },
   {
    "name": "dogdrip",
    "label": "개드립",
-   "status": "error",
-   "count": 0,
-   "method": null,
+   "status": "ok",
+   "count": 20,
+   "method": "jina",
    "url": "https://www.dogdrip.net/hotdeal",
-   "error": "https://www.dogdrip.net/hotdeal → HTTP 403 / jina: HTTP 401 {\"data\":null,\"code\":401,\"name\":\"AuthenticationRequiredError\",\"status\":40103,\"message\":\"You have been blocked from perfor",
-   "elapsed": 0.28
+   "error": null,
+   "elapsed": 0.48
   },
   {
    "name": "eomisae",
    "label": "어미새",
    "status": "ok",
-   "count": 20,
-   "method": "direct",
-   "url": "https://eomisae.co.kr/fs/rss",
+   "count": 40,
+   "method": "jina",
+   "url": "https://eomisae.co.kr/rt/rss",
    "error": null,
-   "elapsed": 0.67
+   "elapsed": 7.35
   },
   {
    "name": "coolenjoy",
@@ -102,8 +92,8 @@
    "count": 0,
    "method": null,
    "url": "https://www.coolenjoy.net/bbs/jirum",
-   "error": "https://www.coolenjoy.net/bbs/jirum → Timeout: Failed to perform, curl: (28) Operation timed out after 25001 milliseconds with 0 bytes received. See https://curl.se/li / jina: HTTP 401 {\"data\":null,\"code\":401,\"name\":\"AuthenticationRequiredError\",\"status\":40103,\"message\":\"You have been blocked from perfor",
-   "elapsed": 52.66
+   "error": "https://www.coolenjoy.net/bbs/jirum → Timeout: Failed to perform, curl: (28) Operation timed out after 25000 milliseconds with 0 bytes received. See https://curl.se/li / jina: HTTP 422 {\"data\":null,\"code\":422,\"name\":\"AssertionFailureError\",\"status\":42206,\"message\":\"Request failed: Timeout was reached\",\"r",
+   "elapsed": 67.74
   },
   {
    "name": "mamibebe",
@@ -113,7 +103,7 @@
    "method": "direct",
    "url": "https://apis.naver.com/cafe-web/cafe2/ArticleListV2dot1.json?search.clubid=29434212&search.menuid=2&search.page=1&search.perPage=50",
    "error": null,
-   "elapsed": 1.24
+   "elapsed": 1.3
   }
  ]
 }

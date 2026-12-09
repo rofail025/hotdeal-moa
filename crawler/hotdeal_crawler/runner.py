@@ -88,14 +88,21 @@ def _load_previous(path: Path) -> list[dict]:
 
 
 def merge_with_previous(deals: list[Deal], previous: list[dict], keep_hours: int = 30,
-                        cap: int = 600) -> list[Deal]:
-    """Keep recent posts that fell off the front page, so the list stays full."""
+                        cap: int = 600, allowed_sources: Optional[set[str]] = None) -> list[Deal]:
+    """Keep recent posts that fell off the front page, so the list stays full.
+
+    ``allowed_sources`` limits the carry-over to sources that are still
+    registered, so a community removed from the crawler disappears from the
+    site on the next run instead of lingering for the 30 hour window.
+    """
     cutoff = now_kst() - timedelta(hours=keep_hours)
     have = {d.url for d in deals} | {d.id for d in deals}
     extra: list[Deal] = []
     for raw in previous:
         url = raw.get("url")
         if not url or url in have or raw.get("id") in have:
+            continue
+        if allowed_sources is not None and raw.get("source") not in allowed_sources:
             continue
         posted_raw = raw.get("posted_at") or raw.get("crawled_at")
         try:
@@ -144,7 +151,8 @@ def write_outputs(
 
     if merge:
         previous = _load_previous(out_dir / MERGED_FILE)
-        deals = merge_with_previous(deals, previous, cap=cap)
+        deals = merge_with_previous(deals, previous, cap=cap,
+                                    allowed_sources={cls.key for cls in all_sources()})
 
     total = len(deals)
     payload = {

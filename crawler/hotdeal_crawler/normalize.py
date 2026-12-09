@@ -224,6 +224,16 @@ def _kst_naive(y: int, mo: int, d: int, h: int = 0, mi: int = 0, s: int = 0) -> 
     return datetime(y, mo, d, h, mi, s)
 
 
+def _now_kst_naive() -> datetime:
+    """Current time in KST without tzinfo.
+
+    Both GitHub Actions (UTC) and a local machine (KST) run this crawler, so the
+    reference clock must not depend on the host timezone: a bare `HH:MM` or a
+    relative `N분 전` is always written in KST by these boards.
+    """
+    return datetime.now(KST).replace(tzinfo=None)
+
+
 def parse_when(text: Optional[str], ref: Optional[datetime] = None) -> Optional[datetime]:
     """Parse the many date shapes Korean communities use. Returns naive KST datetime."""
     if not text:
@@ -231,7 +241,7 @@ def parse_when(text: Optional[str], ref: Optional[datetime] = None) -> Optional[
     text = str(text).strip()
     if not text:
         return None
-    ref = ref or datetime.now()
+    ref = ref or _now_kst_naive()
     if ref.tzinfo is not None:
         ref = ref.astimezone(KST).replace(tzinfo=None)
 
@@ -246,6 +256,14 @@ def parse_when(text: Optional[str], ref: Optional[datetime] = None) -> Optional[
         return ref - delta
     if "방금" in text:
         return ref
+
+    # 어제 23:10 / 그제 08:05
+    m = re.match(r"^(어제|그제|오늘)\s*(\d{1,2}):(\d{2})(?::(\d{2}))?", text)
+    if m:
+        back = {"오늘": 0, "어제": 1, "그제": 2}[m.group(1)]
+        day = (ref - timedelta(days=back)).date()
+        return datetime(day.year, day.month, day.day,
+                        int(m.group(2)), int(m.group(3)), int(m.group(4) or 0))
 
     # ISO 8601 with Z / offset
     iso_match = re.match(
@@ -277,10 +295,11 @@ def parse_when(text: Optional[str], ref: Optional[datetime] = None) -> Optional[
     if m:
         return _kst_naive(2000 + int(m.group(1)), int(m.group(2)), int(m.group(3)))
 
-    # 12-08  (mm-dd, current year)
-    m = re.fullmatch(r"(\d{1,2})-(\d{1,2})", text)
+    # 12-08 19:00 / 12/08 (mm-dd, current year)
+    m = re.fullmatch(r"(\d{1,2})[-/.](\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?", text)
     if m:
-        return _kst_naive(ref.year, int(m.group(1)), int(m.group(2)))
+        return _kst_naive(ref.year, int(m.group(1)), int(m.group(2)),
+                          int(m.group(3) or 0), int(m.group(4) or 0))
 
     # 20:32  (today)
     m = re.fullmatch(r"(\d{1,2}):(\d{2})(?::(\d{2}))?", text)

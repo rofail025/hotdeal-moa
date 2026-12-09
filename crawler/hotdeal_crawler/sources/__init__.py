@@ -23,7 +23,7 @@ def register(cls: type[BaseSource]) -> type[BaseSource]:
 def all_sources() -> list[type[BaseSource]]:
     # order = display order on the site
     order = [
-        "ppomppu", "ruliweb", "clien", "dealbada", "quasarzone",
+        "ppomppu", "ruliweb", "clien", "quasarzone",
         "fmkorea", "arca", "dogdrip", "eomisae", "coolenjoy",
         "mamibebe",
     ]
@@ -49,7 +49,6 @@ from . import (  # noqa: E402,F401  (import for side effect: registration)
     arca,
     clien,
     coolenjoy,
-    dealbada,
     dogdrip,
     eomisae,
     fmkorea,
@@ -70,7 +69,7 @@ def _autoregister() -> None:
     import inspect
 
     package = __name__
-    for module_name in ("arca", "clien", "coolenjoy", "dealbada", "dogdrip", "eomisae",
+    for module_name in ("arca", "clien", "coolenjoy", "dogdrip", "eomisae",
                         "fmkorea", "mamibebe", "ppomppu", "quasarzone", "ruliweb"):
         module = importlib.import_module(f"{package}.{module_name}")
         for _, obj in inspect.getmembers(module, inspect.isclass):
