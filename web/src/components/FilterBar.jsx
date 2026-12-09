@@ -103,19 +103,24 @@ export default function FilterBar({
             >
               전체
             </button>
-            {sources.map((s) => (
-              <button
-                key={s.name}
-                onClick={() => toggle(selectedSources, setSelectedSources, s.name)}
-                className={`chip ${selectedSources.includes(s.name) ? 'chip-on' : ''} ${
-                  s.status && s.status !== 'ok' ? 'opacity-45' : ''
-                }`}
-                title={s.status && s.status !== 'ok' ? `${s.label} · 수집 실패` : `${s.label} ${s.count || 0}개`}
-              >
-                {s.label}
-                <span className="text-[11px] font-normal text-slate-400 dark:text-slate-500">{s.count ?? 0}</span>
-              </button>
-            ))}
+            {sources.map((s) => {
+              // count는 App에서 실제 딜 개수로 내려온다. 수집이 실패한 사이트라도
+              // 보관 중인 글이 있으면 흐리게 만들지 않는다(글이 0개일 때만 흐리게).
+              const failed = Boolean(s.status && s.status !== 'ok')
+              return (
+                <button
+                  key={s.name}
+                  onClick={() => toggle(selectedSources, setSelectedSources, s.name)}
+                  className={`chip ${selectedSources.includes(s.name) ? 'chip-on' : ''} ${
+                    failed && !s.count ? 'opacity-45' : ''
+                  }`}
+                  title={failed ? `${s.label} ${s.count}개 · 최근 수집 실패` : `${s.label} ${s.count}개`}
+                >
+                  {s.label}
+                  <span className="text-[11px] font-normal text-slate-400 dark:text-slate-500">{s.count}</span>
+                </button>
+              )
+            })}
             {selectedSources.length > 0 && (
               <button onClick={() => setSelectedSources([])} className="chip text-slate-400">
                 선택 해제

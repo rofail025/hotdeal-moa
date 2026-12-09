@@ -70,17 +70,34 @@ export default function App() {
     setVisible(PAGE_SIZE)
   }, [query, selectedSources, selectedMalls, selectedCategories, priceKey, customMin, customMax, excluded.length, sort])
 
+  // 사이트 칩 숫자 = 화면에 실제로 쌓여 있는 글 수(deals 기준).
+  // status.json의 count는 '이번 크롤링 1회 수집 개수'라서 누적 개수와 다르다.
+  // status.json에서는 라벨·수집 상태만 가져다 쓴다.
   const sourceList = useMemo(() => {
-    if (statusSources?.length) {
-      return statusSources.map((s) => ({ name: s.name, label: s.label, count: s.count ?? 0, status: s.status }))
-    }
     const counts = new Map()
+    const labels = new Map()
     for (const d of deals) {
-      const cur = counts.get(d.source) || { name: d.source, label: d.source_label, count: 0, status: 'ok' }
-      cur.count += 1
-      counts.set(d.source, cur)
+      if (!d.source) continue
+      counts.set(d.source, (counts.get(d.source) || 0) + 1)
+      if (d.source_label && !labels.has(d.source)) labels.set(d.source, d.source_label)
     }
-    return [...counts.values()]
+
+    const merged = new Map()
+    for (const s of statusSources || []) {
+      merged.set(s.name, {
+        name: s.name,
+        label: s.label || labels.get(s.name) || s.name,
+        count: counts.get(s.name) || 0,
+        status: s.status,
+        error: s.error || null,
+      })
+    }
+    // status.json에 없는 사이트라도 실제 글이 있으면 목록에서 빠뜨리지 않는다.
+    for (const [name, count] of counts) {
+      if (merged.has(name)) continue
+      merged.set(name, { name, label: labels.get(name) || name, count, status: 'ok', error: null })
+    }
+    return [...merged.values()]
   }, [statusSources, deals])
 
   const mallList = useMemo(() => {
@@ -294,17 +311,27 @@ export default function App() {
               </p>
             </div>
             <ul className="grid grid-cols-2 gap-x-6 gap-y-1 text-[11.5px] sm:grid-cols-3">
-              {sourceList.map((s) => (
-                <li key={s.name} className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      s.status === 'ok' ? 'bg-emerald-500' : s.status ? 'bg-slate-300 dark:bg-slate-600' : 'bg-slate-300'
-                    }`}
-                  />
-                  {s.label}
-                  <span className="text-slate-400 dark:text-slate-600">{s.status === 'ok' ? s.count : '차단'}</span>
-                </li>
-              ))}
+              {sourceList.map((s) => {
+                const failed = Boolean(s.status && s.status !== 'ok')
+                return (
+                  <li
+                    key={s.name}
+                    className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400"
+                    title={failed ? `${s.label} ${s.count}개 보관 중 · 최근 수집 실패` : `${s.label} ${s.count}개`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        failed ? (s.count ? 'bg-amber-400' : 'bg-slate-300 dark:bg-slate-600') : 'bg-emerald-500'
+                      }`}
+                    />
+                    {s.label}
+                    <span className="text-slate-400 dark:text-slate-600">
+                      {s.count}
+                      {failed ? ' ·중단' : ''}
+                    </span>
+                  </li>
+                )
+              })}
             </ul>
           </div>
         </footer>
