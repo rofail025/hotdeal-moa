@@ -12,7 +12,7 @@ class ArcaSource(BaseSource):
     key = "arca"
     label = "아카라이브"
     list_urls = ("https://arca.live/b/hotdeal",)
-    use_jina = False
+    use_jina = True         # GitHub Actions 러너 IP 에서는 403 → 리더 프록시 폴백
     native_patterns = (r"/b/hotdeal/(\d+)",)
 
     def parse(self, html: str, url: str) -> list[Deal]:
@@ -22,7 +22,8 @@ class ArcaSource(BaseSource):
             classes = " ".join(row.get("class") or [])
             if "notice" in classes or "head" in classes:
                 continue
-            a = row.select_one("a.title.hybrid-title") or row.select_one("a.title")
+            a = (row.select_one("a.title.hybrid-title") or row.select_one("a.title")
+                 or row.select_one('a[href*="/b/hotdeal/"]'))
             if not a:
                 continue
             title = clean(a.get_text(" "))

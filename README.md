@@ -132,7 +132,7 @@ class MySiteSource(BaseSource):
 | 뽐뿌 | ✅ | 목록 페이지는 막혀 있지만 RSS(`rss.php?id=ppomppu`)로 수집 |
 | 루리웹 | ✅ | 해외 IP 패킷 차단 → 리더 프록시(r.jina.ai) 경유 |
 | 클리앙 | ✅ | 직접 요청 |
-| 아카라이브 | ✅ | 직접 요청 (GitHub Actions 러너 IP에서는 403이 뜨기도 함 → 프록시 경유 시 복구) |
+| 아카라이브 | ✅ | 직접 요청 (GitHub Actions 러너 IP에서 403 → 리더 프록시 폴백) |
 | 개드립 | ✅ | Cloudflare → 리더 프록시 경유 |
 | 어미새 | ✅ | 해외 IP 403 → 리더 프록시 + RSS (인기정보·기타정보·전체 최신글) |
 | 퀘이사존 | ⛔ | Cloudflare JS 챌린지 (브라우저 없이는 통과 불가) |
