@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-10T09:00:54+09:00",
- "total": 377,
+ "updated_at": "2026-12-10T09:15:34+09:00",
+ "total": 383,
  "sources_total": 7,
  "sources_ok": 7,
  "sources_failed": 0,
@@ -9,11 +9,11 @@
    "name": "ppomppu",
    "label": "뽐뿌",
    "status": "ok",
-   "count": 29,
+   "count": 28,
    "method": "direct",
    "url": "https://www.ppomppu.co.kr/zboard/zboard.php?id=ppomppu",
    "error": null,
-   "elapsed": 2.61
+   "elapsed": 2.74
   },
   {
    "name": "ruliweb",
@@ -23,7 +23,7 @@
    "method": "direct",
    "url": "https://bbs.ruliweb.com/market/board/1020",
    "error": null,
-   "elapsed": 0.99
+   "elapsed": 0.9
   },
   {
    "name": "clien",
@@ -33,17 +33,17 @@
    "method": "direct",
    "url": "https://www.clien.net/service/board/jirum",
    "error": null,
-   "elapsed": 0.94
+   "elapsed": 0.82
   },
   {
    "name": "arca",
    "label": "아카라이브",
    "status": "ok",
-   "count": 25,
+   "count": 26,
    "method": "jina",
    "url": "https://arca.live/b/hotdeal",
    "error": null,
-   "elapsed": 1.81
+   "elapsed": 0.48
   },
   {
    "name": "dogdrip",
@@ -53,7 +53,7 @@
    "method": "direct",
    "url": "https://www.dogdrip.net/hotdeal",
    "error": null,
-   "elapsed": 0.38
+   "elapsed": 0.37
   },
   {
    "name": "eomisae",
@@ -63,7 +63,7 @@
    "method": "direct",
    "url": "https://eomisae.co.kr/rt/rss",
    "error": null,
-   "elapsed": 2.07
+   "elapsed": 2.02
   },
   {
    "name": "mamibebe",
@@ -73,7 +73,7 @@
    "method": "direct",
    "url": "https://apis.naver.com/cafe-web/cafe2/ArticleListV2dot1.json?search.clubid=29434212&search.menuid=2&search.page=1&search.perPage=50",
    "error": null,
-   "elapsed": 1.64
+   "elapsed": 1.61
   }
  ]
 }
