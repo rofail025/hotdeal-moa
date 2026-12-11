@@ -1,9 +1,9 @@
 {
- "updated_at": "2026-12-11T08:47:17+09:00",
- "total": 600,
+ "updated_at": "2026-12-11T09:01:52+09:00",
+ "total": 590,
  "sources_total": 7,
- "sources_ok": 7,
- "sources_failed": 0,
+ "sources_ok": 5,
+ "sources_failed": 2,
  "sources": [
   {
    "name": "ppomppu",
@@ -13,17 +13,17 @@
    "method": "direct",
    "url": "https://www.ppomppu.co.kr/zboard/zboard.php?id=ppomppu",
    "error": null,
-   "elapsed": 1.59
+   "elapsed": 2.78
   },
   {
    "name": "ruliweb",
    "label": "루리웹",
-   "status": "ok",
-   "count": 28,
-   "method": "direct",
+   "status": "error",
+   "count": 0,
+   "method": null,
    "url": "https://bbs.ruliweb.com/market/board/1020",
-   "error": null,
-   "elapsed": 0.72
+   "error": "https://bbs.ruliweb.com/market/board/1020 → Timeout: Failed to perform, curl: (28) Connection timed out after 25000 milliseconds. See https://curl.se/libcurl/c/libcurl-error / jina: HTTP 401 {\"data\":null,\"code\":401,\"name\":\"AuthenticationRequiredError\",\"status\":40103,\"message\":\"You have been blocked from perfor",
+   "elapsed": 51.27
   },
   {
    "name": "clien",
@@ -33,27 +33,27 @@
    "method": "direct",
    "url": "https://www.clien.net/service/board/jirum",
    "error": null,
-   "elapsed": 0.66
+   "elapsed": 0.78
   },
   {
    "name": "arca",
    "label": "아카라이브",
    "status": "ok",
    "count": 26,
-   "method": "jina",
+   "method": "direct",
    "url": "https://arca.live/b/hotdeal",
    "error": null,
-   "elapsed": 0.68
+   "elapsed": 0.63
   },
   {
    "name": "dogdrip",
    "label": "개드립",
-   "status": "ok",
-   "count": 20,
-   "method": "direct",
+   "status": "error",
+   "count": 0,
+   "method": null,
    "url": "https://www.dogdrip.net/hotdeal",
-   "error": null,
-   "elapsed": 0.28
+   "error": "https://www.dogdrip.net/hotdeal → HTTP 403 / jina: HTTP 401 {\"data\":null,\"code\":401,\"name\":\"AuthenticationRequiredError\",\"status\":40103,\"message\":\"You have been blocked from perfor",
+   "elapsed": 0.27
   },
   {
    "name": "eomisae",
@@ -63,7 +63,7 @@
    "method": "direct",
    "url": "https://eomisae.co.kr/rt/rss",
    "error": null,
-   "elapsed": 1.54
+   "elapsed": 1.67
   },
   {
    "name": "mamibebe",
@@ -73,7 +73,7 @@
    "method": "direct",
    "url": "https://apis.naver.com/cafe-web/cafe2/ArticleListV2dot1.json?search.clubid=29434212&search.menuid=2&search.page=1&search.perPage=50",
    "error": null,
-   "elapsed": 1.46
+   "elapsed": 1.64
   }
  ]
 }
