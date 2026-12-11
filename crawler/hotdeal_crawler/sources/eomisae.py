@@ -30,6 +30,7 @@ the board itself would use — ``/files/thumbnails/<글번호 끝 3자리>/…/3
 """
 from __future__ import annotations
 
+import json
 import re
 from urllib.parse import urlparse
 
@@ -51,6 +52,35 @@ def thumb_for(srl: str) -> str | None:
         return None
     chunks = [srl[max(0, i - 3):i] for i in range(len(srl), 0, -3)]
     return THUMB.format(path="/".join(chunks))
+
+
+def _jsonld_titles(html: str) -> dict[str, str]:
+    """목록 페이지의 JSON-LD 에 들어 있는 글 전체 제목.
+
+    게시판 카드는 제목을 글자 수로 잘라 "..." 를 붙여 내려 줍니다(`div.rt_area`
+    의 카드, recent).  같은 페이지의 JSON-LD(`CollectionPage` → `ItemList`)에는
+    잘리지 않은 `headline` 과 글 주소가 같이 있어, 카드 제목을 이걸로 덮어씁니다.
+    """
+    out: dict[str, str] = {}
+    s = soup_of(html)
+    for tag in s.find_all("script", type="application/ld+json"):
+        raw = tag.string or tag.get_text() or ""
+        try:
+            data = json.loads(raw)
+        except (ValueError, TypeError):
+            continue
+        nodes = data if isinstance(data, list) else [data]
+        for node in nodes:
+            if not isinstance(node, dict):
+                continue
+            items = ((node.get("mainEntity") or {}).get("itemListElement")) or []
+            for item in items:
+                obj = (item or {}).get("item") or {}
+                url = obj.get("url")
+                headline = clean(obj.get("headline"))
+                if url and headline:
+                    out[url] = headline
+    return out
 
 
 class EomisaeSource(BaseSource):
@@ -158,6 +188,7 @@ class EomisaeSource(BaseSource):
     def parse_list(self, html: str, url: str) -> list[Deal]:
         s = soup_of(html)
         base = "https://eomisae.co.kr"
+        full_titles = _jsonld_titles(html)
         deals: list[Deal] = []
         for card in s.select("div.rt_area"):
             a = card.select_one("h3 a[href]") or card.select_one("a.pjax[href]")
@@ -168,6 +199,9 @@ class EomisaeSource(BaseSource):
                 continue
             title = clean(a.get_text(" "))
             link = href if href.startswith("http") else base + href
+            path = urlparse(link).path
+            # 카드 제목은 "..." 로 잘려 있으므로 JSON-LD 의 전체 제목이 있으면 그것을 씁니다.
+            title = full_titles.get(path) or title
             if not title or self._skip_title(title):
                 continue
             srl = native_from(link, self.native_patterns)
