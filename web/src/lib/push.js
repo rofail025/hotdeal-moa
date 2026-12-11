@@ -250,19 +250,22 @@ export async function showTestNotification(keywords = []) {
 
 /**
  * 내 구독 행의 키워드 읽기 (다른 기기에서 저장한 값 동기화용).
- * 테이블이 없거나 실패하면 null — 화면은 로컬 값으로 계속 동작한다.
+ *
+ * 표 전체 SELECT 는 열려 있지 않다(다른 사람 구독 목록 노출 방지).
+ * Supabase 의 push_keywords_for(endpoint) 함수로 내 endpoint 한 줄만 읽는다.
+ * 테이블·함수가 없거나 실패하면 null — 화면은 로컬 값으로 계속 동작한다.
  */
 export async function fetchKeywords(sub) {
   const endpoint = sub?.endpoint
   if (!endpoint) return null
   try {
-    const res = await fetch(
-      `${TABLE_URL}?select=keywords&endpoint=eq.${encodeURIComponent(endpoint)}`,
-      { headers: headers() },
-    )
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/push_keywords_for`, {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify({ p_endpoint: endpoint }),
+    })
     if (!res.ok) return null
-    const rows = await res.json()
-    const value = Array.isArray(rows) && rows[0] ? rows[0].keywords : null
+    const value = await res.json()
     return Array.isArray(value) ? value : null
   } catch {
     return null
