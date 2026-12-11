@@ -69,7 +69,32 @@ LIST_HTML = """
     <h3><a class="pjax" href="/os/215570000">어제 올라온 패션 딜</a></h3>
   </div>
 </div>
+<!-- 제목은 멀쩡하지만 카드에 광고 클래스가 붙은 줄 -->
+<div class="rt_area is_tmb">
+  <div class="tmb_wrp"><img class="tmb" src="//img.eomisae.co.kr/files/thumbnails/088/419/215/300x300.crop.jpg?t=1"/></div>
+  <div class="card_content">
+    <p><span class="cate">국내, </span><span>__DATE__</span></p>
+    <h3><a class="pjax list_ad_link" href="/fs/215419088">이 주의 브랜드 세일 안내</a></h3>
+  </div>
+</div>
 </body></html>
+"""
+
+RSS_HTML = """<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+  <item>
+    <title>list_ad_link</title>
+    <link>https://eomisae.co.kr/fs/213865174</link>
+    <category>기타정보</category>
+    <pubDate>Fri, 11 Dec 2026 10:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>노스페이스 눕시 1996 재킷 28만</title>
+    <link>https://eomisae.co.kr/fs/215419090</link>
+    <category>기타정보</category>
+    <pubDate>Fri, 11 Dec 2026 11:00:00 +0900</pubDate>
+  </item>
+</channel></rss>
 """
 
 
@@ -103,6 +128,8 @@ def main() -> int:
     upgraded = next((d for d in merge_with_previous(later, midnight_prev)
                      if d.native_id == "215576020"), None)
 
+    rss_ids = [d.native_id for d in src.parse_rss(RSS_HTML, "https://eomisae.co.kr/rss")]
+
     checks = [
         ("/os 목록이 list_urls 에 들어 있음", "https://eomisae.co.kr/os" in src.list_urls, str(src.list_urls)),
         ("잘린 제목을 JSON-LD 전체 제목으로", one is not None and one.title.endswith("트래블 데님 1.3만"), one.title if one else ""),
@@ -113,7 +140,9 @@ def main() -> int:
          and old.posted_at.date() == (TODAY - timedelta(days=1)).date(), str(old.posted_at) if old else ""),
         ("썸네일 절대 주소", one is not None and (one.thumbnail or "").startswith("https://img.eomisae.co.kr/"), one.thumbnail if one else ""),
         ("전체 공개 전 글 제외", "215577595" not in by_id, str(sorted(by_id))),
-        ("광고 줄 제외", "213865174" not in by_id, str(sorted(by_id))),
+        ("광고 줄 제외(제목 list_ad_link)", "213865174" not in by_id, str(sorted(by_id))),
+        ("광고 줄 제외(카드 클래스 list_ad_link)", "215419088" not in by_id, str(sorted(by_id))),
+        ("RSS 광고 줄 제외", rss_ids == ["215419090"], str(rss_ids)),
         ("다시 긁어도 작성시각 유지",
          bool(merged_time and captured and merged_time == captured),
          f"{merged_time} vs {captured}"),

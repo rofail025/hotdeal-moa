@@ -111,13 +111,31 @@ class EomisaeSource(BaseSource):
     # 아니므로 버립니다.
     SKIP_TITLE_PATTERNS = (
         re.compile(r"미달\s*조건"),
-        re.compile(r"^list_ad"),
+        re.compile(r"^list[_-]?ad", re.IGNORECASE),   # list_ad_link (광고 줄)
+        re.compile(r"^ad[_-]?link", re.IGNORECASE),
     )
 
     def _skip_title(self, title: str) -> bool:
         if not title or title.startswith(self.SKIP_TITLE_PREFIX):
             return True
         return any(p.search(title) for p in self.SKIP_TITLE_PATTERNS)
+
+    def _is_ad_card(self, card) -> bool:
+        """목록 카드가 광고 줄인지.
+
+        광고 글은 제목이 `list_ad_link` 로 오고, 카드/링크에 같은 이름의
+        클래스가 붙거나 말머리 자리에 `광고` 라벨이 달립니다.  어느 하나만
+        걸려도 딜이 아니므로 버립니다.
+        """
+        if card.select_one(".list_ad_link, a.list_ad_link"):
+            return True
+        classes = " ".join(card.get("class") or [])
+        if "list_ad" in classes:
+            return True
+        label = card.select_one("p span")
+        if label is not None and clean(label.get_text()) == "광고":
+            return True
+        return False
 
     def _deal_board(self, link: str) -> bool:
         parts = [p for p in urlparse(link).path.split("/") if p]
@@ -197,6 +215,8 @@ class EomisaeSource(BaseSource):
         for card in s.select("div.rt_area"):
             a = card.select_one("h3 a[href]") or card.select_one("a.pjax[href]")
             if not a:
+                continue
+            if self._is_ad_card(card):
                 continue
             href = a.get("href") or ""
             if not self._deal_board(href):

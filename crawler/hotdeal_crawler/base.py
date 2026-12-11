@@ -120,6 +120,10 @@ class BaseSource:
     key: str = ""
     label: str = ""
     list_urls: tuple[str, ...] = ()
+    # 게시판이 직접 운영하는 인기글/베스트/화제 피드.  실제로 그런 탭이 있는
+    # 사이트만 채웁니다(없는 사이트는 추천·댓글순으로 흉내 내지 않습니다).
+    # 여기서 모인 글은 is_popular=True 로 표시되어 사이트의 `인기` 탭에 함께 나옵니다.
+    popular_urls: tuple[str, ...] = ()
     use_jina: bool = True          # allow the reader-proxy fallback
     referer: Optional[str] = None
     headers: dict = {}
@@ -147,6 +151,10 @@ class BaseSource:
     def parse(self, html: str, url: str) -> list[Deal]:  # pragma: no cover - abstract
         raise NotImplementedError
 
+    def parse_popular(self, html: str, url: str) -> list[Deal]:
+        """인기 피드 파서.  기본값은 일반 목록과 같은 마크업이라는 뜻."""
+        return self.parse(html, url)
+
     # ------------------------------------------------------------------ #
     def crawl(self, fetcher: Fetcher, limit: int = 60) -> SourceResult:
         started = time.time()
@@ -167,6 +175,22 @@ class BaseSource:
             except Exception as exc:  # noqa: BLE001
                 errors.append(f"parse {url} → {type(exc).__name__}: {exc}")
 
+        # 자체 인기글/베스트 피드가 있는 게시판만 추가로 읽습니다.
+        for url in self.popular_urls:
+            res = fetcher.get(url, headers=self.headers, referer=self.referer,
+                              allow_jina=self.use_jina)
+            if not res.ok:
+                errors.append(f"popular {url} → {res.error or ('HTTP %s' % res.status)}")
+                continue
+            try:
+                pops = self.parse_popular(res.text, url)
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"popular parse {url} → {type(exc).__name__}: {exc}")
+                continue
+            for deal in pops:
+                deal.is_popular = True
+            deals.extend(pops)
+
         # de-duplicate on url / id, keep the first (newest) copy but fill in what
         # that copy is missing from the later ones.  Boards list the same post
         # twice (a "인기" block and the normal list, a RSS feed and the board
@@ -178,6 +202,8 @@ class BaseSource:
             dup = next((index[k] for k in keys if k in index), None)
             if dup is not None:
                 _fill_missing(dup, deal)
+                if deal.is_popular:
+                    dup.is_popular = True
                 for k in keys:
                     index.setdefault(k, dup)
                 continue
@@ -185,8 +211,18 @@ class BaseSource:
                 index[k] = deal
             unique.append(deal)
 
-        unique.sort(key=lambda d: (d.posted_at is not None, d.posted_at or now_kst()), reverse=True)
-        unique = unique[:limit]
+        def newest(d: Deal):
+            return (d.posted_at is not None, d.posted_at or now_kst())
+
+        unique.sort(key=newest, reverse=True)
+        if any(d.is_popular for d in unique):
+            # 인기 피드는 일반 목록과 별개로 넉넉히 남깁니다.  그래야 인기글이
+            # 일반 목록 상한(limit)에 밀려 사라지지 않습니다.
+            popular = [d for d in unique if d.is_popular]
+            normal = [d for d in unique if not d.is_popular]
+            unique = sorted(normal[:limit] + popular[:limit], key=newest, reverse=True)
+        else:
+            unique = unique[:limit]
 
         result.deals = [d for d in unique if d.title]
         result.count = len(result.deals)

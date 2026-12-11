@@ -160,6 +160,10 @@ class Fetcher:
                                    error=f"HTTP {r.status_code} {text[:120]}")
             if '"code":422' in text or "Target URL returned error" in text[:600]:
                 return FetchResult(url=url, status=200, error="jina could not render page")
+            # 리더 프록시가 사이트의 봇 차단 페이지를 그대로 받아 오는 경우가 있습니다.
+            # 이걸 성공으로 넘기면 게시글이 0개인 것처럼 보여 원인을 놓칩니다.
+            if any(marker in text[:8000].lower() for marker in BLOCK_MARKERS):
+                return FetchResult(url=url, status=200, error="jina hit a bot check")
             head = text[:2000].lower()
             if "<html" not in head and "<!doctype" not in head and "<?xml" not in head \
                     and "<rss" not in head:

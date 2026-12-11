@@ -12,6 +12,8 @@ class ArcaSource(BaseSource):
     key = "arca"
     label = "아카라이브"
     list_urls = ("https://arca.live/b/hotdeal",)
+    # 채널이 직접 운영하는 "베스트" 정렬 (mode=best).
+    popular_urls = ("https://arca.live/b/hotdeal?mode=best",)
     use_jina = True         # GitHub Actions 러너 IP 에서는 403 → 리더 프록시 폴백
     native_patterns = (r"/b/hotdeal/(\d+)",)
 

@@ -5,7 +5,7 @@
     python crawler/run.py --sites clien,arca   # only some sources
     python crawler/run.py --limit 60 --no-jina # tuning
 
-Writes web/public/data/deals.json and status.json (override with --out).
+Writes data/deals.json and status.json (override with --out).
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="핫딜모아 크롤러")
     parser.add_argument("--sites", default="", help="쉼표로 구분한 사이트 키 (기본: 전부)")
     parser.add_argument("--limit", type=int, default=40, help="사이트당 최대 수집 개수")
-    parser.add_argument("--out", default=str(ROOT.parent / "web" / "public" / "data"),
+    parser.add_argument("--out", default=str(ROOT.parent / "data"),
                         help="JSON 출력 디렉터리")
     parser.add_argument("--no-jina", action="store_true", help="리더 프록시 폴백 끄기")
     parser.add_argument("--no-merge", action="store_true", help="기존 deals.json 과 합치지 않기")

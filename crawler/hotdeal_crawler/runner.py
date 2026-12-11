@@ -11,9 +11,14 @@ from typing import Optional
 from .base import SourceResult
 from .fetch import Fetcher
 from .models import Deal, iso, now_kst
-from .normalize import canonical_mall, detect_category, detect_ended, parse_price
+from .normalize import (
+    canonical_mall, detect_category, detect_ended, is_ad_title, is_non_deal_post,
+    parse_price,
+)
 from .sources import all_sources, get_sources, thumbnail_for
-from .sources.dcinside import is_non_deal_post
+
+# 잡담·뉴스·홍보 글이 섞이는 커뮤니티.  가격·할인 표지가 없는 잡글은 버립니다.
+_NOISE_SOURCES = {"dcinside", "ppomppu"}
 
 MERGED_FILE = "deals.json"
 STATUS_FILE = "status.json"
@@ -245,22 +250,29 @@ def write_outputs(
     # "기타"로 저장됐던 글이, 키워드 사전을 늘린 뒤 다음 크롤링에서 바로 제
     # 카테고리로 바뀝니다.
     dropped_junk = 0
+    dropped_ads = 0
     final: list[Deal] = []
     for deal in deals:
         deal.category = ""
         deal.is_ended = False        # 제목 기준으로 다시 판단
         normalize_deal(deal)
-        # 예전에 그냥 쌓여 있던 디시인사이드 홍보·질문 잡글도 여기서 함께 정리합니다
-        # (크롤러 규칙을 고쳐도 이월분은 다시 긁하지 않으므로).
-        if deal.source == "dcinside" and is_non_deal_post(deal.title, deal.price_num):
+        # 예전에 그냥 쌓여 있던 잡글도 여기서 함께 정리합니다(크롤러 규칙을
+        # 고쳐도 이월분은 다시 긁지 않으므로).
+        if deal.source in _NOISE_SOURCES and is_non_deal_post(deal.title, deal.price_num):
             dropped_junk += 1
+            continue
+        # 어미새 목록에 끼어든 광고 줄(`list_ad_link`)도 이월분까지 걷어냅니다.
+        if deal.source == "eomisae" and is_ad_title(deal.title):
+            dropped_ads += 1
             continue
         if not deal.thumbnail:
             deal.thumbnail = thumbnail_for(deal.source, deal.native_id)
         final.append(deal)
     deals = final
     if dropped_junk:
-        print(f"  · 디시인사이드 홍보·질문 잡글 {dropped_junk}개 정리", flush=True)
+        print(f"  · 잡담·뉴스·홍보 글 {dropped_junk}개 정리", flush=True)
+    if dropped_ads:
+        print(f"  · 어미새 광고 글 {dropped_ads}개 제거", flush=True)
 
     total = len(deals)
     payload = {

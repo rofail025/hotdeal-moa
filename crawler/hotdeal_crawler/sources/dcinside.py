@@ -38,7 +38,7 @@ from urllib.parse import parse_qs, urlparse
 
 from ..base import BaseSource, clean, img_url, soup_of
 from ..models import Deal, now_kst
-from ..normalize import parse_price, parse_when
+from ..normalize import is_non_deal_post, parse_price, parse_when  # noqa: F401  (테스트·runner 호환)
 
 BASE = "https://gall.dcinside.com"
 LIST = BASE + "/mgallery/board/lists/?id={gid}&page={page}"
@@ -52,40 +52,8 @@ VIEW_DELAY = 0.15
 # 공지/설문/광고 줄의 말머리
 SKIP_SUBJECTS = {"공지", "설문", "AD", "이벤트", "운영자"}
 
-# 핫딜이 아닌 홍보·질문 잡글.  갤러리에 끼어드는 "우리 사이트에 모아 봄",
-# "토스쇼핑 실시간 랭킹" 같은 홍보 글과 "이거 어디서 사?", "추천 좀" 같은
-# 질문 글입니다.  가격(원·$·%)이나 할인 표기(쿠폰/무료/특가/1+1/적립 …)가
-# 있으면 핫딜로 보고 살립니다.
-_PROMO_STRONG = re.compile(
-    r"(?:"
-    r"모아\s*(?:둔|봄|놓)"
-    r"|한\s*화면에\s*모아"
-    r"|한\s*목록으로\s*모아"
-    r"|보여\s*주는\s*사이트"
-    r"|사이트\s*(?:있음|소개|오픈)"
-    r"|실시간\s*랭킹"
-    r"|랭킹\s*모음"
-    r")"
-)
-_PROMO_WEAK = re.compile(
-    r"(?:질문|추천\s*(?:좀|해\s*주|부탁)|어디서\s*사|어떤\s*게\s*좋|의견\s*(?:구|주)|투표)"
-)
-_DEAL_HINT = re.compile(
-    r"(?:\d[\d,]*\s*원|[￦₩$]|\d+\s*%|할인|쿠폰|무료|특가|세일|최저가"
-    r"|1\s*\+\s*1|증정|적립|포인트|배송|무배|덤|공구)"
-)
-
-
-def is_non_deal_post(title: str, price_num: int | None) -> bool:
-    """가격·할인 정보가 전혀 없는 홍보/질문 잡글인지."""
-    if not title or price_num:
-        return False
-    if _PROMO_STRONG.search(title):
-        return True
-    if _DEAL_HINT.search(title):
-        return False
-    return bool(_PROMO_WEAK.search(title))
-
+# 핫딜이 아닌 홍보·질문·잡담·광고 글 판별은 normalize.is_non_deal_post 를 뽑니다
+# (뽐뿌와 같은 규칙을 쓰고, 이미 저장된 이월분 정리에도 같은 함수가 쓰입니다).
 
 _NOISE = re.compile(r"[^0-9A-Za-z가-힣]+")
 

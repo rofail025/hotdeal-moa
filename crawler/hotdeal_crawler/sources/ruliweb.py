@@ -15,6 +15,8 @@ class RuliwebSource(BaseSource):
     key = "ruliweb"
     label = "루리웹"
     list_urls = ("https://bbs.ruliweb.com/market/board/1020",)
+    # 게시판이 직접 운영하는 "베스트" 탭 (목록 상단 BEST 블록과 같은 글).
+    popular_urls = ("https://bbs.ruliweb.com/market/board/1020?view_best=1",)
     use_jina = True          # the site drops packets from outside Korea
     native_patterns = (r"/read/(\d+)",)
 
