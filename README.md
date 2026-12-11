@@ -1,11 +1,11 @@
 # 🔥 핫딜모아 (hotdeal-moa)
 
-한국 커뮤니티 7곳의 핫딜을 15분마다 모아서, 커뮤니티 기능 없이 **제목·가격·쇼핑몰·썸네일만** 보여주는 사이트입니다.
+한국 커뮤니티 7곳의 핫딜을 5분마다 모아서, 커뮤니티 기능 없이 **제목·가격·쇼핑몰·썸네일만** 보여주는 사이트입니다.
 카드를 누르면 원문 게시글로 이동합니다. (DB 없음 · 정적 JSON · Vercel 무료 배포)
 
 ```
 hotdeal-site/
-├── crawler/                     파이썬 크롤러 (사이트별 모듈)
+├── crawler/                     파이썬 크롤러 (사본 · 실제 수집·커밋은 rofail025/hotdeal-data 저장소가 담당)
 │   ├── run.py                   실행 진입점
 │   ├── requirements.txt
 │   └── hotdeal_crawler/
@@ -27,13 +27,12 @@ hotdeal-site/
 │           ├── fmkorea.py       에펨코리아 (미등록 · 보관)
 │           └── coolenjoy.py     쿨엔조이 (미등록 · 보관)
 ├── web/                         React + Vite + Tailwind 프론트엔드
-│   ├── public/data/deals.json   ← 크롤러가 만드는 데이터
+│   ├── public/data/deals.json   ← Raw 를 못 읽을 때 쓰는 마지막 배포본
 │   ├── public/data/status.json  ← 사이트별 수집 성공/실패 요약
 │   ├── scripts/smoke.mjs        헤드리스 렌더 테스트
 │   └── src/
 │       ├── App.jsx  ·  components/ (Header, FilterBar, DealCard, Skeleton)
 │       └── lib/ (useDeals, format)
-├── .github/workflows/crawl.yml  15분마다 크롤링 후 JSON 커밋
 ├── vercel.json                  저장소 루트에서 바로 배포되도록 설정
 └── DEPLOY_GUIDE.md              비개발자용 배포 설명서
 ```
@@ -73,7 +72,8 @@ PROXY_URL=http://... python run.py    # 국내 프록시 사용 (차단 사이�
 
 ## 데이터 형식
 
-`web/public/data/deals.json`
+실시간 데이터는 **`rofail025/hotdeal-data` 저장소의 `data/deals.json`** 이고, 사이트는 GitHub Raw 로 직접 읽습니다.
+`web/public/data/deals.json` 은 Raw 가 막혔을 때만 쓰는 배포본입니다.
 
 ```json
 {
