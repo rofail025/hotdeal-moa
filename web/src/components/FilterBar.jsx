@@ -31,6 +31,7 @@ export default function FilterBar({
   sources,
   malls,
   categories,
+  categoryCounts,
   selectedSources,
   setSelectedSources,
   selectedMalls,
@@ -157,9 +158,16 @@ export default function FilterBar({
               <button
                 key={c}
                 onClick={() => toggle(selectedCategories, setSelectedCategories, c)}
-                className={`chip ${selectedCategories.includes(c) ? 'chip-on' : ''}`}
+                className={`chip ${selectedCategories.includes(c) ? 'chip-on' : ''} ${
+                  c === '인기' ? 'font-bold' : ''
+                }`}
+                title={c === '인기' ? '게시판 자체 인기글·베스트 피드에서 온 글' : `${c} ${categoryCounts?.get?.(c) ?? 0}개`}
               >
+                {c === '인기' ? <span className="text-orange-500">🔥</span> : null}
                 {c}
+                <span className="text-[11px] font-normal text-slate-400 dark:text-slate-500">
+                  {categoryCounts?.get?.(c) ?? 0}
+                </span>
               </button>
             ))}
           </Row>

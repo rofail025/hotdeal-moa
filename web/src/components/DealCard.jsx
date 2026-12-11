@@ -134,6 +134,11 @@ export default function DealCard({ deal, index = 0 }) {
             )}
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
+            {deal.is_popular ? (
+              <span className="badge bg-orange-50 font-bold text-orange-600 dark:bg-orange-500/15 dark:text-orange-300">
+                인기
+              </span>
+            ) : null}
             {deal.category && deal.category !== '기타' ? (
               <span className="badge bg-slate-100 text-slate-500 dark:bg-white/[.06] dark:text-slate-400">
                 {deal.category}

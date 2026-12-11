@@ -2,17 +2,42 @@ import { useEffect, useMemo, useState } from 'react'
 import Header from './components/Header'
 import FilterBar, { SORTS } from './components/FilterBar'
 import DealCard from './components/DealCard'
+import QnAModal from './components/QnAModal'
 import { GridSkeleton } from './components/Skeleton'
 import { useDeals } from './lib/useDeals'
 import { clockLabel, loadJSON, saveJSON } from './lib/format'
 
-const CATEGORIES = ['식품', '생활용품', '게임', 'PC', '가전', '의류', '화장품', '기타']
+// 사이트의 카테고리 탭 순서. `인기`는 저장된 분류가 아니라 각 게시판의
+// 인기글/베스트 피드에서 온 글(deal.is_popular)을 모아 보는 탭입니다.
+const CATEGORIES = [
+  '인기', '식품', '디지털/PC', '가전제품', '의류', '신발/잡화',
+  '뷰티/미용', '생활/주방', '도서/티켓', '유아동/반려', '기타',
+]
 const MALL_ORDER = [
   '쿠팡', '네이버', 'G마켓', '옥션', '11번가', '롯데온', 'SSG',
   '토스쇼핑', '카카오쇼핑', '알리익스프레스', '무신사', '오늘의집', '기타',
 ]
 const PAGE_SIZE = 24
 const MAX_KEYWORDS = 30
+
+// 검색어 해석.
+//   쉼표(,)나 | 로 나눈 묶음은 OR — 그중 하나만 맞으면 됩니다.
+//   한 묶음 안의 공백이나 + 로 이은 단어는 AND — 전부 들어 있어야 합니다.
+//   예) `삼성+모니터` → 삼성 AND 모니터
+//       `삼성, LG`   → 삼성 OR LG
+//       `삼성 모니터, LG` → (삼성 AND 모니터) OR LG
+function parseSearchGroups(query) {
+  const text = String(query || '').trim().toLowerCase()
+  if (!text) return []
+  return text
+    .split(/[,|]/)
+    .map((group) => group.split(/[\s+]+/).filter(Boolean))
+    .filter((group) => group.length > 0)
+}
+
+function matchesCategory(deal, category) {
+  return category === '인기' ? Boolean(deal.is_popular) : deal.category === category
+}
 
 function priceRange(key, min, max) {
   const toNum = (v) => {
@@ -53,6 +78,7 @@ export default function App() {
   const [excluded, setExcluded] = useState(() => loadJSON('hotdeal.excluded', []))
   const [sort, setSort] = useState('new')
   const [visible, setVisible] = useState(PAGE_SIZE)
+  const [qnaOpen, setQnaOpen] = useState(false)
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
@@ -109,20 +135,33 @@ export default function App() {
 
   const range = priceRange(priceKey, customMin, customMax)
 
+  // 카테고리 칩에 함께 보여 줄 개수.  인기 탭은 인기 피드에서 온 글 수입니다.
+  const categoryCounts = useMemo(() => {
+    const counts = new Map(CATEGORIES.map((c) => [c, 0]))
+    for (const d of deals) {
+      const category = CATEGORIES.includes(d.category) ? d.category : '기타'
+      counts.set(category, (counts.get(category) || 0) + 1)
+      if (d.is_popular) counts.set('인기', (counts.get('인기') || 0) + 1)
+    }
+    return counts
+  }, [deals])
+
+  const searchGroups = useMemo(() => parseSearchGroups(query), [query])
+
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
     const keywords = excluded.map((k) => k.trim().toLowerCase()).filter(Boolean)
     const list = deals.filter((d) => {
       if (selectedSources.length && !selectedSources.includes(d.source)) return false
       if (selectedMalls.length && !selectedMalls.includes(d.mall)) return false
-      if (selectedCategories.length && !selectedCategories.includes(d.category)) return false
+      if (selectedCategories.length && !selectedCategories.some((c) => matchesCategory(d, c))) return false
       if (range) {
         if (d.price_num == null) return false
         if (d.price_num < range[0] || d.price_num > range[1]) return false
       }
-      if (q) {
-        const haystack = `${d.title} ${d.mall} ${d.source_label}`.toLowerCase()
-        if (!haystack.includes(q)) return false
+      if (searchGroups.length) {
+        const haystack = `${d.title} ${d.mall} ${d.source_label} ${d.category}${d.is_popular ? ' 인기' : ''}`.toLowerCase()
+        const hit = searchGroups.some((group) => group.every((term) => haystack.includes(term)))
+        if (!hit) return false
       }
       if (keywords.length) {
         const title = d.title.toLowerCase()
@@ -140,7 +179,7 @@ export default function App() {
       list.sort((a, b) => time(b) - time(a))
     }
     return list
-  }, [deals, query, excluded, selectedSources, selectedMalls, selectedCategories, range, sort])
+  }, [deals, searchGroups, excluded, selectedSources, selectedMalls, selectedCategories, range, sort])
 
   const activeCount =
     selectedSources.length + selectedMalls.length + selectedCategories.length +
@@ -178,12 +217,16 @@ export default function App() {
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         stats={{ count: deals.length, updatedAt, sourcesOk, sourcesTotal }}
+        onOpenQnA={() => setQnaOpen(true)}
       />
+
+      <QnAModal open={qnaOpen} onClose={() => setQnaOpen(false)} />
 
       <FilterBar
         sources={sourceList}
         malls={mallList}
         categories={CATEGORIES}
+        categoryCounts={categoryCounts}
         selectedSources={selectedSources}
         setSelectedSources={setSelectedSources}
         selectedMalls={selectedMalls}
@@ -292,7 +335,7 @@ export default function App() {
               </div>
             ) : (
               <p className="mt-8 text-center text-[11.5px] text-slate-400 dark:text-slate-500">
-                여기까지가 모아둔 딜 {filtered.length.toLocaleString()}개예요 · 15분마다 새로 모읍니다
+                여기까지가 모아둔 딜 {filtered.length.toLocaleString()}개예요 · 5분마다 새로 모읍니다
               </p>
             )}
           </>
@@ -309,6 +352,12 @@ export default function App() {
               <p className="mt-1 text-[11px] text-slate-400 dark:text-slate-600">
                 마지막 수집 {clockLabel(updatedAt) || '-'}
               </p>
+              <button
+                onClick={() => setQnaOpen(true)}
+                className="mt-2 text-[11.5px] font-semibold text-orange-600 underline-offset-2 hover:underline dark:text-orange-400"
+              >
+                Q&amp;A · 문의
+              </button>
             </div>
             <ul className="grid grid-cols-2 gap-x-6 gap-y-1 text-[11.5px] sm:grid-cols-3">
               {sourceList.map((s) => {

@@ -10,7 +10,7 @@ function SearchIcon() {
   )
 }
 
-export default function Header({ query, onQuery, theme, onToggleTheme, stats }) {
+export default function Header({ query, onQuery, theme, onToggleTheme, stats, onOpenQnA }) {
   const inputRef = useRef(null)
 
   useEffect(() => {
@@ -46,7 +46,7 @@ export default function Header({ query, onQuery, theme, onToggleTheme, stats }) 
             </span>
           </a>
 
-          <div className="relative ml-auto w-full max-w-md">
+          <div className="relative ml-auto w-full min-w-0 max-w-md">
             <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500">
               <SearchIcon />
             </span>
@@ -70,6 +70,25 @@ export default function Header({ query, onQuery, theme, onToggleTheme, stats }) 
               </button>
             ) : null}
           </div>
+
+          <button
+            onClick={onOpenQnA}
+            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-[12.5px] font-semibold text-slate-600 transition hover:text-slate-900
+              dark:border-white/10 dark:bg-white/[.05] dark:text-slate-300 dark:hover:text-white"
+            aria-label="Q&A 및 문의 열기"
+            title="Q&A · 문의"
+          >
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
+              <path
+                d="M20 12.2c0 3.6-3.6 6.5-8 6.5-1 0-2-.15-2.9-.42L5 20l.8-2.7C4.05 16.1 3 14.25 3 12.2 3 8.6 6.6 5.7 11 5.7s9 2.9 9 6.5Z"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span className="hidden sm:inline">Q&amp;A · 문의</span>
+            <span className="sm:hidden">문의</span>
+          </button>
 
           <button
             onClick={onToggleTheme}
@@ -100,6 +119,18 @@ export default function Header({ query, onQuery, theme, onToggleTheme, stats }) 
             )}
           </button>
         </div>
+
+        <p className="break-keep text-[10.5px] leading-snug text-slate-400 dark:text-slate-500">
+          <span className="font-semibold text-slate-500 dark:text-slate-400">검색</span> ·{' '}
+          <code className="rounded bg-slate-200/60 px-1 py-0.5 font-mono text-[10px] text-slate-600 dark:bg-white/10 dark:text-slate-300">
+            삼성+모니터
+          </code>{' '}
+          모두 포함 ·{' '}
+          <code className="rounded bg-slate-200/60 px-1 py-0.5 font-mono text-[10px] text-slate-600 dark:bg-white/10 dark:text-slate-300">
+            삼성, LG
+          </code>{' '}
+          하나만 포함
+        </p>
 
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] text-slate-500 dark:text-slate-400">
           <span className="inline-flex items-center gap-1.5">
