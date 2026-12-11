@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 // 크롤러가 커밋한 최신 JSON을 GitHub Raw에서 직접 읽어옵니다.
 // (Vercel 재배포를 기다리지 않아도 항상 최신 데이터가 보임)
-const RAW_BASE = 'https://raw.githubusercontent.com/rofail025/hotdeal-moa/main/web/public/data'
+const RAW_BASE = 'https://raw.githubusercontent.com/rofail025/hotdeal-data/main/data'
 // GitHub Raw가 막히거나 오프라인일 때 쓰는 마지막 배포본
 const LOCAL_BASE = `${import.meta.env.BASE_URL}data`
 
