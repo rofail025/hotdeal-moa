@@ -31,9 +31,10 @@ hotdeal-site/
 │   ├── public/data/deals.json   ← Raw 를 못 읽을 때 쓰는 마지막 배포본
 │   ├── public/data/status.json  ← 사이트별 수집 성공/실패 요약
 │   ├── scripts/smoke.mjs        헤드리스 렌더 테스트
+│   ├── public/sw.js             서비스 워커 (웹 푸시 수신·알림 클릭)
 │   └── src/
-│       ├── App.jsx  ·  components/ (Header, FilterBar, DealCard, Skeleton)
-│       └── lib/ (useDeals, format)
+│       ├── App.jsx  ·  components/ (Header, FilterBar, DealCard, PushModal, Skeleton)
+│       └── lib/ (useDeals, format, push)
 ├── vercel.json                  저장소 루트에서 바로 배포되도록 설정
 └── DEPLOY_GUIDE.md              비개발자용 배포 설명서
 ```

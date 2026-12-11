@@ -3,8 +3,10 @@ import Header from './components/Header'
 import FilterBar, { SORTS } from './components/FilterBar'
 import DealCard from './components/DealCard'
 import QnAModal from './components/QnAModal'
+import PushModal from './components/PushModal'
 import { GridSkeleton } from './components/Skeleton'
 import { useDeals } from './lib/useDeals'
+import { getPushState } from './lib/push'
 import { clockLabel, loadJSON, saveJSON } from './lib/format'
 
 // 사이트의 카테고리 탭 순서. `인기`는 저장된 분류가 아니라 각 게시판의
@@ -80,6 +82,8 @@ export default function App() {
   const [sort, setSort] = useState('new')
   const [visible, setVisible] = useState(PAGE_SIZE)
   const [qnaOpen, setQnaOpen] = useState(false)
+  const [pushOpen, setPushOpen] = useState(false)
+  const [pushOn, setPushOn] = useState(false)
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
@@ -96,6 +100,19 @@ export default function App() {
   useEffect(() => {
     saveJSON('hotdeal.hideEnded', hideEnded)
   }, [hideEnded])
+
+  // 알림 켜짐 표시(벨 옆 점) — 브라우저가 지원하지 않으면 조용히 꺼둔다.
+  useEffect(() => {
+    let alive = true
+    getPushState()
+      .then((state) => {
+        if (alive) setPushOn(state.subscribed)
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [])
 
   useEffect(() => {
     setVisible(PAGE_SIZE)
@@ -229,9 +246,12 @@ export default function App() {
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         stats={{ count: deals.length, updatedAt, sourcesOk, sourcesTotal }}
         onOpenQnA={() => setQnaOpen(true)}
+        onOpenPush={() => setPushOpen(true)}
+        pushOn={pushOn}
       />
 
       <QnAModal open={qnaOpen} onClose={() => setQnaOpen(false)} />
+      <PushModal open={pushOpen} onClose={() => setPushOpen(false)} onStatusChange={setPushOn} />
 
       <FilterBar
         sources={sourceList}

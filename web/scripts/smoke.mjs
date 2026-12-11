@@ -156,6 +156,89 @@ checks.push([
 ])
 
 
+// ── 키워드 알림(웹 푸시) UI ─────────────────────────────────────────────
+const setInput = (el, value) => {
+  const setter = Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value').set
+  setter.call(el, value)
+  el.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
+}
+const clickEl = (el) => el.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }))
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+
+const bell = [...doc.querySelectorAll('button')].find((b) =>
+  (b.getAttribute('aria-label') || '').includes('키워드 알림'),
+)
+checks.push(['🔔 알림 버튼 있음', Boolean(bell), bell ? bell.getAttribute('aria-label') : '없음'])
+
+let pushDialogReady = false
+if (bell) {
+  clickEl(bell)
+  await wait(250)
+}
+const pushDialog = doc.querySelector('[role="dialog"][aria-labelledby="push-title"]')
+pushDialogReady = Boolean(pushDialog)
+checks.push(['알림 모달 열림', pushDialogReady, pushDialogReady ? '키워드 알림 모달' : '없음'])
+
+const kwInput = pushDialog ? pushDialog.querySelector('input[aria-label="알림 키워드 입력"]') : null
+checks.push(['키워드 입력칸 있음', Boolean(kwInput), kwInput ? kwInput.getAttribute('placeholder') : '없음'])
+
+if (kwInput) {
+  setInput(kwInput, '맥북')
+  await wait(100)
+  const addBtn = [...pushDialog.querySelectorAll('button')].find((b) => b.textContent.trim() === '추가')
+  checks.push(['키워드 추가 버튼 있음', Boolean(addBtn), addBtn ? '추가' : '없음'])
+  if (addBtn) {
+    clickEl(addBtn)
+    await wait(200)
+  }
+}
+const chips = pushDialog ? [...pushDialog.querySelectorAll('ul[aria-label="추가한 키워드"] li')].map((li) => li.textContent.trim()) : []
+checks.push(['키워드 칩 표시', chips.some((t) => t.includes('맥북')), chips.length ? chips.join(',') : '없음'])
+
+// jsdom 에는 serviceWorker/PushManager 가 없으므로 "지원하지 않음" 안내가 떠야 하고,
+// 알림 켜기 버튼은 비활성, 앱은 죽지 않아야 한다.
+checks.push([
+  '미지원 브라우저 안내',
+  Boolean(pushDialog) && pushDialog.textContent.includes('웹 푸시를 쓸 수 없어요'),
+  pushDialog ? '안내 문구 표시' : '모달 없음',
+])
+const enableBtn = pushDialog
+  ? [...pushDialog.querySelectorAll('button')].find((b) => /푸시 알림 켜기|키워드 저장/.test(b.textContent))
+  : null
+checks.push([
+  '알림 켜기 버튼 상태',
+  Boolean(enableBtn) && enableBtn.disabled === true,
+  enableBtn ? (enableBtn.disabled ? '비활성(정상)' : '활성') : '없음',
+])
+checks.push([
+  '테스트 알림 버튼 있음',
+  Boolean(pushDialog) && [...pushDialog.querySelectorAll('button')].some((b) => b.textContent.includes('테스트 알림')),
+  '테스트 알림',
+])
+
+// 서비스 워커·VAPID 공개키가 빌드 결과에 들어갔는지
+const swPath = path.join(dist, 'sw.js')
+const swText = fs.existsSync(swPath) ? fs.readFileSync(swPath, 'utf8') : ''
+checks.push([
+  'dist/sw.js 포함',
+  swText.includes('showNotification') && swText.includes('notificationclick'),
+  fs.existsSync(swPath) ? `${swText.length} bytes` : '없음',
+])
+const assetFiles = fs.existsSync(path.join(dist, 'assets'))
+  ? fs.readdirSync(path.join(dist, 'assets')).filter((f) => f.endsWith('.js'))
+  : []
+const bundleText = assetFiles.map((f) => fs.readFileSync(path.join(dist, 'assets', f), 'utf8')).join('\n')
+checks.push([
+  'VAPID 공개키 번들 포함',
+  bundleText.includes('BEFF2H116N36dgSqOOx0lA_uGkZICb49zK3n3zgZbkdpEtiwaUcSRPBM8xPQ_s4enmFlv6Avd9ktQg6Pp3nvBkw'),
+  assetFiles.join(', '),
+])
+checks.push([
+  'Supabase 구독 엔드포인트 번들 포함',
+  bundleText.includes('/rest/v1/push_subscriptions'),
+  'rest/v1/push_subscriptions',
+])
+
 let failed = 0
 for (const [name, ok, detail] of checks) {
   if (!ok) failed += 1

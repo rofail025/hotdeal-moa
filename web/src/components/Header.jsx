@@ -10,7 +10,7 @@ function SearchIcon() {
   )
 }
 
-export default function Header({ query, onQuery, theme, onToggleTheme, stats, onOpenQnA }) {
+export default function Header({ query, onQuery, theme, onToggleTheme, stats, onOpenQnA, onOpenPush, pushOn }) {
   const inputRef = useRef(null)
 
   useEffect(() => {
@@ -70,6 +70,28 @@ export default function Header({ query, onQuery, theme, onToggleTheme, stats, on
               </button>
             ) : null}
           </div>
+
+          <button
+            onClick={onOpenPush}
+            className="relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-[12.5px] font-semibold text-slate-600 transition hover:text-slate-900
+              dark:border-white/10 dark:bg-white/[.05] dark:text-slate-300 dark:hover:text-white"
+            aria-label={pushOn ? '키워드 알림 설정 (켜짐)' : '키워드 알림 설정'}
+            title={pushOn ? '키워드 알림 · 켜짐' : '키워드 알림'}
+          >
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
+              <path
+                d="M18 15.5V11a6 6 0 1 0-12 0v4.5L4.6 18h14.8L18 15.5Z"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinejoin="round"
+              />
+              <path d="M10 20a2.2 2.2 0 0 0 4 0" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+            </svg>
+            <span className="hidden sm:inline">알림</span>
+            {pushOn ? (
+              <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-orange-500" aria-hidden="true" />
+            ) : null}
+          </button>
 
           <button
             onClick={onOpenQnA}
