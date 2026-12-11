@@ -4,17 +4,68 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#f7f8fa" />
+
+    <!-- ── 기본 SEO ─────────────────────────────────────────────── -->
+    <title>핫딜통 — 여기저기 갈 필요 없이 핫딜을 한 번에!</title>
     <meta
       name="description"
-      content="여기저기 갈 필요 없이 핫딜을 한 번에! 뽐뿌·루리웹·클리앙·아카라이브·개드립·어미새·맘이베베·디시인사이드의 핫딜을 한 화면에서 모아 봅니다"
+      content="뽐뿌, 루리웹, 클리앙, 아카라이브, 개드립, 어미새, 맘이베베, 디시인사이드, 모요까지 9개 인기 커뮤니티의 실시간 핫딜·특가·알뜰폰 요금제를 5분마다 모아 보여줍니다. 키워드 푸시 알림 지원."
     />
-    <title>핫딜통 — 여기저기 갈 필요 없이 핫딜을 한 번에!</title>
+    <meta
+      name="keywords"
+      content="핫딜통, 핫딜모음, 실시간 핫딜, 뽐뿌 핫딜, 어미새, 알뜰폰 요금제, 특가, 최저가, 할인정보"
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="googlebot" content="index, follow" />
+    <meta name="author" content="핫딜통" />
+    <link rel="canonical" href="https://hotdealtong.vercel.app/" />
+
+    <!-- ── Open Graph (카카오톡·페이스북·슬랙 등) ───────────────── -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="핫딜통" />
+    <meta property="og:title" content="핫딜통 — 여기저기 갈 필요 없이 핫딜을 한 번에!" />
+    <meta
+      property="og:description"
+      content="뽐뿌, 루리웹, 클리앙, 아카라이브, 개드립, 어미새, 맘이베베, 디시인사이드, 모요까지 9개 인기 커뮤니티의 실시간 핫딜·특가·알뜰폰 요금제를 5분마다 모아 보여줍니다. 키워드 푸시 알림 지원."
+    />
+    <meta property="og:url" content="https://hotdealtong.vercel.app/" />
+    <meta property="og:image" content="https://hotdealtong.vercel.app/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="핫딜통 — 여기저기 갈 필요 없이 핫딜을 한 번에!" />
+    <meta property="og:locale" content="ko_KR" />
+
+    <!-- ── Twitter / X 카드 ─────────────────────────────────────── -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="핫딜통 — 여기저기 갈 필요 없이 핫딜을 한 번에!" />
+    <meta
+      name="twitter:description"
+      content="뽐뿌, 루리웹, 클리앙, 아카라이브, 개드립, 어미새, 맘이베베, 디시인사이드, 모요까지 9개 인기 커뮤니티의 실시간 핫딜·특가·알뜰폰 요금제를 5분마다 모아 보여줍니다. 키워드 푸시 알림 지원."
+    />
+    <meta name="twitter:image" content="https://hotdealtong.vercel.app/og-image.png" />
+    <meta name="twitter:image:alt" content="핫딜통 — 여기저기 갈 필요 없이 핫딜을 한 번에!" />
+
+    <!-- ── 구조화 데이터 (JSON-LD) ──────────────────────────────── -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "핫딜통",
+        "alternateName": "hotdealtong",
+        "url": "https://hotdealtong.vercel.app/",
+        "description": "뽐뿌, 루리웹, 클리앙, 아카라이브, 개드립, 어미새, 맘이베베, 디시인사이드, 모요까지 9개 인기 커뮤니티의 실시간 핫딜·특가·알뜰폰 요금제를 5분마다 모아 보여줍니다.",
+        "inLanguage": "ko-KR"
+      }
+    </script>
+
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
     />
     <link rel="icon" type="image/png" href="/favicon.png" />
+
     <!-- 홈 화면에 앱처럼 추가하기 (PWA) -->
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -33,7 +84,25 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <!--
+      #root 안의 글은 앱(React)이 뜨기 전·JS를 실행하지 않는 검색봇이 읽는 기본 내용입니다.
+      앱이 마운트되면 통째로 교체되므로 화면에는 잠깐만(대개 보이지 않게) 남습니다.
+    -->
+    <div id="root">
+      <div
+        style="max-width: 640px; margin: 0 auto; padding: 64px 20px; font-family: Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: #334155; text-align: center; line-height: 1.6"
+      >
+        <h1 style="margin: 0 0 10px; font-size: 28px; font-weight: 800; letter-spacing: -0.03em; color: #0f172a">핫딜통</h1>
+        <p style="margin: 0; font-size: 15px; color: #64748b">
+          뽐뿌, 루리웹, 클리앙, 아카라이브, 개드립, 어미새, 맘이베베, 디시인사이드, 모요 실시간 핫딜 모음
+        </p>
+      </div>
+    </div>
+    <noscript>
+      <p style="text-align: center; font-size: 14px; color: #64748b">
+        핫딜통은 자바스크립트로 실시간 핫딜 목록을 보여줍니다. 브라우저에서 자바스크립트를 켜 주세요.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -239,6 +239,62 @@ checks.push([
   'rest/v1/push_subscriptions',
 ])
 
+// ── SEO: robots·sitemap·OG 이미지·메타태그 ──────────────────────────────
+const readDist = (name) => {
+  const p = path.join(dist, name)
+  return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : ''
+}
+const robots = readDist('robots.txt')
+checks.push([
+  'robots.txt 배포 포함',
+  robots.includes('User-agent: *') && robots.includes('Allow: /'),
+  robots ? `${robots.length} bytes` : '없음',
+])
+checks.push([
+  'robots.txt 검색봇·사이트맵',
+  ['Yeti', 'Googlebot', 'Bingbot', 'Daumoa'].every((b) => robots.includes(b)) &&
+    robots.includes('Sitemap: https://hotdealtong.vercel.app/sitemap.xml'),
+  robots.includes('sitemap.xml') ? 'Sitemap 명시됨' : 'Sitemap 없음',
+])
+const sitemap = readDist('sitemap.xml')
+checks.push([
+  'sitemap.xml 홈 URL',
+  sitemap.includes('<urlset') && sitemap.includes('<loc>https://hotdealtong.vercel.app/</loc>'),
+  sitemap ? `${sitemap.length} bytes` : '없음',
+])
+let ogSize = ''
+let ogOk = false
+try {
+  const buf = fs.readFileSync(path.join(dist, 'og-image.png'))
+  const isPng = buf.slice(0, 8).toString('hex') === '89504e470d0a1a0a'
+  const w = buf.readUInt32BE(16)
+  const h = buf.readUInt32BE(20)
+  ogOk = isPng && w === 1200 && h === 630
+  ogSize = `${w}x${h}`
+} catch {
+  ogOk = false
+  ogSize = '없음'
+}
+checks.push(['og-image.png 1200x630', ogOk, ogSize])
+checks.push([
+  'index.html SEO 메타',
+  distHtml.includes('rel="canonical" href="https://hotdealtong.vercel.app/"') &&
+    distHtml.includes('property="og:image" content="https://hotdealtong.vercel.app/og-image.png"') &&
+    distHtml.includes('og:locale" content="ko_KR"') &&
+    distHtml.includes('name="twitter:card" content="summary_large_image"'),
+  'canonical·og:image·og:locale·twitter:card',
+])
+checks.push([
+  'index.html 구조화 데이터(WebSite)',
+  /"@type":\s*"WebSite"/.test(distHtml) && distHtml.includes('"alternateName": "hotdealtong"'),
+  'JSON-LD WebSite',
+])
+checks.push([
+  'index.html 초기 h1 폴백',
+  /<div id="root">[\s\S]*?<h1[^>]*>핫딜통<\/h1>[\s\S]*?<\/div>/.test(distHtml),
+  distHtml.includes('<h1') ? 'h1 포함' : '없음',
+])
+
 let failed = 0
 for (const [name, ok, detail] of checks) {
   if (!ok) failed += 1

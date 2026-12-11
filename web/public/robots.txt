@@ -1,0 +1,21 @@
+# 핫딜통 (https://hotdealtong.vercel.app) — 모든 검색 로봇 허용
+User-agent: *
+Allow: /
+
+# 네이버 (Yeti)
+User-agent: Yeti
+Allow: /
+
+# 구글
+User-agent: Googlebot
+Allow: /
+
+# 빙
+User-agent: Bingbot
+Allow: /
+
+# 다음 (Daumoa)
+User-agent: Daumoa
+Allow: /
+
+Sitemap: https://hotdealtong.vercel.app/sitemap.xml
