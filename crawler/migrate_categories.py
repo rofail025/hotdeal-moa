@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""기존 deals.json 을 새 11개 카테고리 체계로 한 번에 정리합니다.
+"""기존 deals.json 을 새 카테고리 체계(인기 탭 + 저장 분류 11개)로 한 번에 정리합니다.
 
     python crawler/migrate_categories.py                    # data/deals.json
     python crawler/migrate_categories.py --file 경로.json
@@ -28,7 +28,7 @@ from hotdeal_crawler.normalize import (  # noqa: E402
     CATEGORIES, detect_category, is_ad_title, is_non_deal_post,
 )
 
-NOISE_SOURCES = {"ppomppu", "dcinside"}
+NOISE_SOURCES = {"ppomppu", "ppomppu_phone", "dcinside"}
 
 
 def main() -> int:

@@ -11,7 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from hotdeal_crawler.normalize import (  # noqa: E402
-    canonical_mall, detect_category, detect_mall, is_ad_title, is_non_deal_post,
+    CATEGORIES, canonical_mall, detect_category, detect_mall, is_ad_title, is_non_deal_post,
     parse_price, parse_when,
 )
 
@@ -60,6 +60,19 @@ check("개드립 전자", detect_category("그냥 글", "전자"), "가전제품
 check("개드립 생활용품", detect_category("그냥 글", "생활용품"), "생활/주방")
 check("개드립 상품권", detect_category("그냥 글", "상품권/쿠폰"), "도서/티켓")
 check("모르는 말머리는 제목으로", detect_category("포기김치 4kg", "취미용품"), "식품")
+# --- 알뜰폰 ------------------------------------------------------------------
+# 요금제·유심·번호이동 글은 알뜰폰, 기기 자체 딜은 디지털/PC 에 남아야 합니다.
+check("알뜰폰 요금제", detect_category("[모요] 0원 요금제 11GB+ 무제한"), "알뜰폰")
+check("알뜰폰 유심", detect_category("세븐모바일 유심 100원 특가"), "알뜰폰")
+check("알뜰폰 eSIM", detect_category("해외 eSIM 30일 1만원"), "알뜰폰")
+check("알뜰폰 브랜드", detect_category("KT M모바일 7GB+ 3,300원"), "알뜰폰")
+check("알뜰폰 번호이동", detect_category("번호이동 3만원 페이백"), "알뜰폰")
+check("알뜰폰 말머리", detect_category("그냥 글", "요금제"), "알뜰폰")
+check("휴대폰 말머리 + 요금제 제목", detect_category("휴대폰 요금제 50% 할인", "휴대폰"), "알뜰폰")
+check("자급제 폰은 디지털/PC", detect_category("갤럭시 S26 자급제 0원", "휴대폰"), "디지털/PC")
+check("기기 시세표는 디지털/PC", detect_category("[KT] S25 기변 -7.5만", "휴대폰"), "디지털/PC")
+check("넷플릭스 요금제는 알뜰폰 아님", detect_category("넷플릭스 요금제 인상 안내"), "기타")
+check("알뜰폰은 저장 분류에 포함", "알뜰폰" in CATEGORIES, True)
 # 제목 키워드 보강 — 예전에 `기타`로 빠지던 실제 게시글들
 for title, want in [
     ("쿠팡) 에이원 스테이크 소스 3490원", "식품"),

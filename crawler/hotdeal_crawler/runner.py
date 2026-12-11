@@ -18,7 +18,7 @@ from .normalize import (
 from .sources import all_sources, get_sources, thumbnail_for
 
 # 잡담·뉴스·홍보 글이 섞이는 커뮤니티.  가격·할인 표지가 없는 잡글은 버립니다.
-_NOISE_SOURCES = {"dcinside", "ppomppu"}
+_NOISE_SOURCES = {"dcinside", "ppomppu", "ppomppu_phone"}
 
 MERGED_FILE = "deals.json"
 STATUS_FILE = "status.json"
