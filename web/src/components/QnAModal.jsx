@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 
-const EMAIL = 'rofail025@gmail.com'
+const FORM_URL = 'https://forms.gle/MFGymSNKmT838a4u8'
 
 const FAQ = [
   {
@@ -22,12 +22,10 @@ const FAQ = [
 ]
 
 export default function QnAModal({ open, onClose }) {
-  const [copied, setCopied] = useState(false)
   const closeRef = useRef(null)
 
   useEffect(() => {
     if (!open) return
-    setCopied(false)
     closeRef.current?.focus()
     const onKey = (e) => {
       if (e.key === 'Escape') onClose()
@@ -42,31 +40,6 @@ export default function QnAModal({ open, onClose }) {
   }, [open, onClose])
 
   if (!open) return null
-
-  const copyEmail = async () => {
-    let ok = false
-    try {
-      await navigator.clipboard.writeText(EMAIL)
-      ok = true
-    } catch {
-      try {
-        const ta = document.createElement('textarea')
-        ta.value = EMAIL
-        ta.style.position = 'fixed'
-        ta.style.opacity = '0'
-        document.body.appendChild(ta)
-        ta.select()
-        ok = document.execCommand('copy')
-        ta.remove()
-      } catch {
-        ok = false
-      }
-    }
-    if (ok) {
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    }
-  }
 
   return (
     <div
@@ -115,50 +88,25 @@ export default function QnAModal({ open, onClose }) {
           </h3>
           <div className="mt-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-white/10 dark:bg-white/[.04]">
             <p className="text-[12.5px] leading-relaxed text-slate-600 dark:text-slate-300">
-              잘못 분류된 글, 추가하고 싶은 커뮤니티, 오류 제보나 건의는 아래 메일로 보내 주세요.
+              잘못 분류된 글, 추가하고 싶은 커뮤니티, 오류 제보나 건의는 아래 구글폼으로 남겨 주세요.
               보내주신 의견은 사이트 개선에 반영하겠습니다.
             </p>
-            <div className="mt-3 flex items-center gap-2">
-              <span className="select-all break-all rounded-lg bg-white px-2.5 py-2 font-mono text-[12.5px] font-semibold text-slate-800 ring-1 ring-slate-200 dark:bg-white/[.06] dark:text-slate-100 dark:ring-white/10">
-                {EMAIL}
-              </span>
-            </div>
-            <div className="mt-2.5 flex flex-wrap gap-2">
-              <button
-                onClick={copyEmail}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-[12.5px] font-semibold text-white transition hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
-              >
-                {copied ? (
-                  <>
-                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
-                      <path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                    복사됨
-                  </>
-                ) : (
-                  <>
-                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
-                      <rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" strokeWidth="1.8" />
-                      <path d="M15 5.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                    </svg>
-                    이메일 복사
-                  </>
-                )}
-              </button>
-              <a
-                href={`mailto:${EMAIL}?subject=${encodeURIComponent('[핫딜통] 문의/건의')}`}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[12.5px] font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-white/10 dark:bg-white/[.05] dark:text-slate-200 dark:hover:bg-white/[.09]"
-              >
-                <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
-                  <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" strokeWidth="1.8" />
-                  <path d="m3.5 7 8.5 6 8.5-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                메일 보내기
-              </a>
-            </div>
-            <p aria-live="polite" className="mt-2 min-h-[1em] text-[11px] text-emerald-600 dark:text-emerald-400">
-              {copied ? '클립보드에 복사했어요.' : ''}
+            <p className="mt-1.5 text-[12px] leading-relaxed text-slate-500 dark:text-slate-400">
+              로그인이나 이메일 입력 없이 익명으로 보낼 수 있어요.
             </p>
+            <a
+              href={FORM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-[12.5px] font-semibold text-white transition hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
+            >
+              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
+                <path d="M14 4h6v6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M20 4 11 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                <path d="M18 14.5V19a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 19V8a1.5 1.5 0 0 1 1.5-1.5H10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+              문의 · 건의하기 (구글폼)
+            </a>
           </div>
         </div>
       </div>

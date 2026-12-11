@@ -41,7 +41,7 @@ export default function Header({ query, onQuery, theme, onToggleTheme, stats, on
                 핫딜통
               </span>
               <span className="mt-0.5 hidden text-[11px] font-medium text-slate-400 sm:block dark:text-slate-500">
-                커뮤니티 핫딜 한 번에
+                여기저기 갈 필요 없이 핫딜을 한 번에!
               </span>
             </span>
           </a>
