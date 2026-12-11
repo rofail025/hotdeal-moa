@@ -15,6 +15,9 @@ Sources, in the order the crawler reads them:
   (전체글) have their feed locked ("피드 기능이 잠겨 있습니다"), so this
   aggregate feed is the only way those boards' posts reach the crawler.
   It also carries 구매인증(/fi2) and 커뮤니티 posts, which are dropped below.
+* ``/os`` — 패션정보 게시판 목록.  RSS 가 잠겨 있어 사이트 전체 피드(`/rss`)에
+  올라온 20개에만 기대고 있었으므로, 게시판 목록을 직접 읽어 최신 20개를
+  보충합니다.  목록 카드에 썸네일(`img.tmb`)까지 있어 사진도 함께 들어옵니다.
 * ``/rt`` and ``/fs`` board pages — the RSS carries no image, but the board
   list renders one thumbnail per card (``div.rt_area img.tmb``).  They are
   read last: a post that is already here from the feed only takes the picture
@@ -27,6 +30,7 @@ the board itself would use — ``/files/thumbnails/<글번호 끝 3자리>/…/3
 """
 from __future__ import annotations
 
+import re
 from urllib.parse import urlparse
 
 from bs4 import BeautifulSoup
@@ -56,6 +60,7 @@ class EomisaeSource(BaseSource):
         "https://eomisae.co.kr/rt/rss",   # 기타정보 — 하루 대부분의 딜 글이 올라오는 곳
         "https://eomisae.co.kr/fs/rss",   # 쇼핑정보(인기정보)
         "https://eomisae.co.kr/rss",      # 사이트 전체 최신글 (패션정보 보완)
+        "https://eomisae.co.kr/os",       # 패션정보 게시판 — RSS 가 잠겨 있어 목록으로
         "https://eomisae.co.kr/rt",       # 게시판 목록 — 썸네일 보충
         "https://eomisae.co.kr/fs",       # 게시판 목록 — 썸네일 보충
     )
@@ -70,6 +75,18 @@ class EomisaeSource(BaseSource):
     # 구매인증 후기(/fi2)는 딜이 아니므로 버린다.
     SKIP_ITEM_CATEGORIES = {"기타 결제인증", "결제인증"}
     SKIP_TITLE_PREFIX = ("[리뷰]",)
+    # 아직 전체 공개로 전환되지 않은 글(제목이 가려져 "40분 뒤 전체 공개로
+    # 전환 (미달 조건 : 레벨)" 처럼 나옴)과 목록에 끼어드는 광고 줄은 딜이
+    # 아니므로 버립니다.
+    SKIP_TITLE_PATTERNS = (
+        re.compile(r"미달\s*조건"),
+        re.compile(r"^list_ad"),
+    )
+
+    def _skip_title(self, title: str) -> bool:
+        if not title or title.startswith(self.SKIP_TITLE_PREFIX):
+            return True
+        return any(p.search(title) for p in self.SKIP_TITLE_PATTERNS)
 
     def _deal_board(self, link: str) -> bool:
         parts = [p for p in urlparse(link).path.split("/") if p]
@@ -110,7 +127,7 @@ class EomisaeSource(BaseSource):
             link = (link_el.get_text().strip() if link_el else "")
             if not title or not link or not self._deal_board(link):
                 continue
-            if title.startswith(self.SKIP_TITLE_PREFIX):
+            if self._skip_title(title):
                 continue
             categories = [clean(c.get_text()) for c in item.find_all("category")]
             if any(c in self.SKIP_ITEM_CATEGORIES for c in categories):
@@ -131,6 +148,8 @@ class EomisaeSource(BaseSource):
                     raw_category=raw_cate,
                     mall="",
                     category="",
+                    # /fs 는 게시판이 직접 고른 인기정보 피드라 인기글로 표시합니다.
+                    is_popular="/fs" in url,
                 )
             )
         return deals
@@ -149,7 +168,7 @@ class EomisaeSource(BaseSource):
                 continue
             title = clean(a.get_text(" "))
             link = href if href.startswith("http") else base + href
-            if not title or title.startswith(self.SKIP_TITLE_PREFIX):
+            if not title or self._skip_title(title):
                 continue
             srl = native_from(link, self.native_patterns)
             thumb = card.select_one("img.tmb")
@@ -169,6 +188,7 @@ class EomisaeSource(BaseSource):
                     posted_at=posted,
                     mall="",
                     category="",
+                    is_popular="/fs" in url,
                 )
             )
         return deals

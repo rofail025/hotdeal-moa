@@ -29,7 +29,7 @@ def all_sources() -> list[type[BaseSource]]:
     # order = display order on the site
     order = [
         "ppomppu", "ruliweb", "clien", "arca", "dogdrip", "eomisae",
-        "mamibebe",
+        "mamibebe", "dcinside",
     ]
     return [_REGISTRY[k] for k in order if k in _REGISTRY] + [
         _REGISTRY[k] for k in sorted(_REGISTRY) if k not in order
@@ -72,6 +72,7 @@ def thumbnail_for(source: str, native_id: str) -> str | None:
 from . import (  # noqa: E402,F401  (import for side effect: registration)
     arca,
     clien,
+    dcinside,
     dogdrip,
     eomisae,
     mamibebe,
@@ -90,7 +91,7 @@ def _autoregister() -> None:
     import inspect
 
     package = __name__
-    for module_name in ("arca", "clien", "dogdrip", "eomisae",
+    for module_name in ("arca", "clien", "dcinside", "dogdrip", "eomisae",
                         "mamibebe", "ppomppu", "ruliweb"):
         module = importlib.import_module(f"{package}.{module_name}")
         for _, obj in inspect.getmembers(module, inspect.isclass):
