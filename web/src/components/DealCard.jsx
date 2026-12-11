@@ -28,23 +28,52 @@ const SOURCE_BADGE = {
   dcinside: 'bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300',
 }
 
+// 디시인사이드 이미지 호스트 중 dcimg6·dcimg8 은 Referer 가 dcinside 도메인이
+// 아니면 403 을 돌려줍니다.  브라우저는 우리 사이트 주소를 Referer 로 보낼 수
+// 밖에 없어서 referrerPolicy 를 바꿔도 해결되지 않고, 같은 이미지 번호를 그대로
+// 내려 주는 dcimg7 주소로만 바꿔 부릅니다(2026-12 확인: 저장된 썸네일 8개 모두
+// dcimg7 에서 로드).  ppomppu 등 다른 사이트는 Referer 없는 요청이 필요하므로
+// referrerPolicy="no-referrer" 를 그대로 둡니다.
+const DCIMG_RE = /^https?:\/\/dcimg(?:6|8)\.dcinside\.co\.kr\//
+const DCIMG_OK = 'https://dcimg7.dcinside.co.kr/'
+
+export function imageSrc(url) {
+  if (!url) return url
+  return url.replace(DCIMG_RE, DCIMG_OK)
+}
+
+function CardImage({ deal, className = '' }) {
+  const src = imageSrc(deal.thumbnail)
+  return (
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      referrerPolicy="no-referrer"
+      onError={(e) => {
+        const img = e.currentTarget
+        // 바꿔 부른 주소가 실패하면 원래 주소로 한 번만 더 시도합니다.
+        if (img.dataset.fallback !== '1' && deal.thumbnail && img.src !== deal.thumbnail) {
+          img.dataset.fallback = '1'
+          img.src = deal.thumbnail
+          return
+        }
+        img.remove()
+      }}
+      className={className}
+    />
+  )
+}
+
 export function Thumb({ deal, className = '' }) {
-  if (deal.thumbnail) {
-    return (
-      <img
-        src={deal.thumbnail}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        referrerPolicy="no-referrer"
-        onError={(e) => {
-          e.currentTarget.remove()
-        }}
-        className={`h-full w-full object-cover transition duration-500 group-hover:scale-[1.035] ${className}`}
-      />
-    )
-  }
-  return null
+  if (!deal.thumbnail) return null
+  return (
+    <CardImage
+      deal={deal}
+      className={`h-full w-full object-cover transition duration-500 group-hover:scale-[1.035] ${className}`}
+    />
+  )
 }
 
 const SOURCE_SOFT = {
@@ -76,6 +105,11 @@ function Fallback({ label, gradient, soft }) {
   )
 }
 
+// 끝난 딜에 붙는 말.  판매 중지가 품절 때문인지, 기간이 끝난 것인지 구분해 줍니다.
+function endedLabel(deal) {
+  return /품절|매진/.test(deal.title || '') ? '품절' : '종료'
+}
+
 export default function DealCard({ deal, index = 0 }) {
   // rel 에 noreferrer 를 쓰면 Referer 없이 요청이 가는데, 뽐뿌는 Referer 없는
   // 접근을 403 으로 막습니다(2026-12 확인).  새 탭 보안(noopener)은 그대로 두고
@@ -84,29 +118,29 @@ export default function DealCard({ deal, index = 0 }) {
   const badge = SOURCE_BADGE[deal.source] || 'bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-300'
   const gradient = SOURCE_COLOR[deal.source] || 'from-slate-500/90 to-slate-700/90'
   const soft = SOURCE_SOFT[deal.source] || 'from-slate-50 to-slate-100 dark:from-white/[.04] dark:to-white/[.02]'
+  const ended = Boolean(deal.is_ended)
+  const priceClass = ended
+    ? 'whitespace-nowrap text-[14px] font-extrabold tracking-[-.02em] text-slate-400 line-through sm:text-[15.5px] dark:text-slate-500'
+    : 'whitespace-nowrap text-[14px] font-extrabold tracking-[-.02em] text-rose-600 sm:text-[15.5px] dark:text-rose-400'
 
   return (
     <a
       href={deal.url}
       target="_blank"
       rel="noopener nofollow"
-      className="card group flex flex-col overflow-hidden animate-fade-up"
+      className={`card group flex flex-col overflow-hidden animate-fade-up ${ended ? 'opacity-60' : ''}`}
       style={{ animationDelay: `${Math.min(index, 12) * 18}ms` }}
       title={deal.title}
+      aria-label={ended ? `${endedLabel(deal)}된 딜 · ${deal.title}` : deal.title}
     >
       <div className="relative aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-white/[.04]">
         <Fallback label={deal.source_label} gradient={gradient} soft={soft} />
         {deal.thumbnail ? (
-          <img
-            src={deal.thumbnail}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            referrerPolicy="no-referrer"
-            onError={(e) => {
-              e.currentTarget.remove()
-            }}
-            className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.035]"
+          <CardImage
+            deal={deal}
+            className={`absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.035] ${
+              ended ? 'grayscale' : ''
+            }`}
           />
         ) : null}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent opacity-70" />
@@ -114,6 +148,11 @@ export default function DealCard({ deal, index = 0 }) {
         <span className={`absolute left-2 top-2 inline-flex items-center rounded-md bg-gradient-to-br ${gradient} px-1.5 py-1 text-[11px] font-bold leading-none text-white shadow-sm backdrop-blur`}>
           {deal.source_label}
         </span>
+        {ended ? (
+          <span className="absolute left-2 top-9 inline-flex items-center rounded-md bg-slate-700/85 px-1.5 py-1 text-[11px] font-bold leading-none text-white shadow-sm backdrop-blur">
+            {endedLabel(deal)}
+          </span>
+        ) : null}
         {deal.mall && deal.mall !== '기타' ? (
           <span className="absolute right-2 top-2 inline-flex items-center rounded-md bg-white/90 px-1.5 py-1 text-[11px] font-semibold leading-none text-slate-700 shadow-sm backdrop-blur dark:bg-slate-900/80 dark:text-slate-200">
             {deal.mall}
@@ -129,7 +168,7 @@ export default function DealCard({ deal, index = 0 }) {
         <div className="mt-auto flex flex-wrap items-end justify-between gap-x-2 gap-y-0.5 pt-0.5">
           <div className="min-w-0">
             {price ? (
-              <div className="whitespace-nowrap text-[14px] font-extrabold tracking-[-.02em] text-rose-600 sm:text-[15.5px] dark:text-rose-400">
+              <div className={priceClass}>
                 {price}
               </div>
             ) : (

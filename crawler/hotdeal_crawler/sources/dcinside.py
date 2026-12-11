@@ -52,6 +52,41 @@ VIEW_DELAY = 0.15
 # 공지/설문/광고 줄의 말머리
 SKIP_SUBJECTS = {"공지", "설문", "AD", "이벤트", "운영자"}
 
+# 핫딜이 아닌 홍보·질문 잡글.  갤러리에 끼어드는 "우리 사이트에 모아 봄",
+# "토스쇼핑 실시간 랭킹" 같은 홍보 글과 "이거 어디서 사?", "추천 좀" 같은
+# 질문 글입니다.  가격(원·$·%)이나 할인 표기(쿠폰/무료/특가/1+1/적립 …)가
+# 있으면 핫딜로 보고 살립니다.
+_PROMO_STRONG = re.compile(
+    r"(?:"
+    r"모아\s*(?:둔|봄|놓)"
+    r"|한\s*화면에\s*모아"
+    r"|한\s*목록으로\s*모아"
+    r"|보여\s*주는\s*사이트"
+    r"|사이트\s*(?:있음|소개|오픈)"
+    r"|실시간\s*랭킹"
+    r"|랭킹\s*모음"
+    r")"
+)
+_PROMO_WEAK = re.compile(
+    r"(?:질문|추천\s*(?:좀|해\s*주|부탁)|어디서\s*사|어떤\s*게\s*좋|의견\s*(?:구|주)|투표)"
+)
+_DEAL_HINT = re.compile(
+    r"(?:\d[\d,]*\s*원|[￦₩$]|\d+\s*%|할인|쿠폰|무료|특가|세일|최저가"
+    r"|1\s*\+\s*1|증정|적립|포인트|배송|무배|덤|공구)"
+)
+
+
+def is_non_deal_post(title: str, price_num: int | None) -> bool:
+    """가격·할인 정보가 전혀 없는 홍보/질문 잡글인지."""
+    if not title or price_num:
+        return False
+    if _PROMO_STRONG.search(title):
+        return True
+    if _DEAL_HINT.search(title):
+        return False
+    return bool(_PROMO_WEAK.search(title))
+
+
 _NOISE = re.compile(r"[^0-9A-Za-z가-힣]+")
 
 
@@ -187,6 +222,7 @@ class DcinsideSource(BaseSource):
 
     def __init__(self) -> None:
         self._image_ids: set[str] = set()
+        self._junk = 0
 
     # ------------------------------------------------------------------ #
     def parse(self, html: str, url: str) -> list[Deal]:
@@ -222,6 +258,11 @@ class DcinsideSource(BaseSource):
             title = clean(a.get_text(" "))
             title = re.sub(r"\s+", " ", title).strip()
             if not title:
+                continue
+            # 가격도 할인 표기도 없는 홍보·질문 잡글은 딜이 아니므로 버립니다.
+            _, price_num, _ = parse_price(title)
+            if is_non_deal_post(title, price_num):
+                self._junk += 1
                 continue
 
             comments = None
@@ -262,6 +303,8 @@ class DcinsideSource(BaseSource):
         result = super().crawl(fetcher, limit=max(limit * 2, 80))
 
         deals, dropped = _collapse_duplicates(result.deals)
+        if self._junk:
+            print(f"    · {self.label}: 홍보·질문 잡글 {self._junk}개 걸음", flush=True)
         if dropped:
             print(f"    · {self.label}: 다른 갤러리에 겹친 딜 {dropped}개 접음", flush=True)
         if len(deals) > limit:

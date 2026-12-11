@@ -76,6 +76,7 @@ export default function App() {
   const [customMin, setCustomMin] = useState('')
   const [customMax, setCustomMax] = useState('')
   const [excluded, setExcluded] = useState(() => loadJSON('hotdeal.excluded', []))
+  const [hideEnded, setHideEnded] = useState(() => loadJSON('hotdeal.hideEnded', false) === true)
   const [sort, setSort] = useState('new')
   const [visible, setVisible] = useState(PAGE_SIZE)
   const [qnaOpen, setQnaOpen] = useState(false)
@@ -93,8 +94,12 @@ export default function App() {
   }, [excluded])
 
   useEffect(() => {
+    saveJSON('hotdeal.hideEnded', hideEnded)
+  }, [hideEnded])
+
+  useEffect(() => {
     setVisible(PAGE_SIZE)
-  }, [query, selectedSources, selectedMalls, selectedCategories, priceKey, customMin, customMax, excluded.length, sort])
+  }, [query, selectedSources, selectedMalls, selectedCategories, priceKey, customMin, customMax, excluded.length, hideEnded, sort])
 
   // 사이트 칩 숫자 = 화면에 실제로 쌓여 있는 글 수(deals 기준).
   // status.json의 count는 '이번 크롤링 1회 수집 개수'라서 누적 개수와 다르다.
@@ -148,9 +153,14 @@ export default function App() {
 
   const searchGroups = useMemo(() => parseSearchGroups(query), [query])
 
+  // 끝난(종료·품절) 딜 수 — 칩 옆 숫자로 보여 줍니다.
+  const endedCount = useMemo(() => deals.filter((d) => d.is_ended).length, [deals])
+
   const filtered = useMemo(() => {
     const keywords = excluded.map((k) => k.trim().toLowerCase()).filter(Boolean)
     const list = deals.filter((d) => {
+      // 종료/품절 딜은 기본으로 흐리게 보이고, 토글을 켜면 목록에서 빠집니다.
+      if (hideEnded && d.is_ended) return false
       if (selectedSources.length && !selectedSources.includes(d.source)) return false
       if (selectedMalls.length && !selectedMalls.includes(d.mall)) return false
       if (selectedCategories.length && !selectedCategories.some((c) => matchesCategory(d, c))) return false
@@ -179,11 +189,11 @@ export default function App() {
       list.sort((a, b) => time(b) - time(a))
     }
     return list
-  }, [deals, searchGroups, excluded, selectedSources, selectedMalls, selectedCategories, range, sort])
+  }, [deals, searchGroups, excluded, selectedSources, selectedMalls, selectedCategories, range, sort, hideEnded])
 
   const activeCount =
     selectedSources.length + selectedMalls.length + selectedCategories.length +
-    (priceKey !== 'all' ? 1 : 0) + (excluded.length ? 1 : 0)
+    (priceKey !== 'all' ? 1 : 0) + (excluded.length ? 1 : 0) + (hideEnded ? 1 : 0)
 
   const resetFilters = () => {
     setSelectedSources([])
@@ -193,6 +203,7 @@ export default function App() {
     setCustomMin('')
     setCustomMax('')
     setExcluded([])
+    setHideEnded(false)
     setQuery('')
   }
 
@@ -249,6 +260,9 @@ export default function App() {
         onAddExcluded={addExcluded}
         onRemoveExcluded={(w) => setExcluded((prev) => prev.filter((x) => x !== w))}
         onClearExcluded={() => setExcluded([])}
+        hideEnded={hideEnded}
+        onToggleHideEnded={() => setHideEnded((v) => !v)}
+        endedCount={endedCount}
         onReset={resetFilters}
         activeCount={activeCount}
       />

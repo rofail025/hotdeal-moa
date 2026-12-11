@@ -48,6 +48,9 @@ export default function FilterBar({
   onAddExcluded,
   onRemoveExcluded,
   onClearExcluded,
+  hideEnded,
+  onToggleHideEnded,
+  endedCount,
   onReset,
   activeCount,
 }) {
@@ -170,6 +173,25 @@ export default function FilterBar({
                 </span>
               </button>
             ))}
+          </Row>
+
+          <Row label="종료된 딜">
+            <button
+              onClick={onToggleHideEnded}
+              className={`chip ${hideEnded ? 'chip-on' : ''}`}
+              title="끝난(종료·품절) 딜을 목록에서 감춥니다. 설정은 이 브라우저에 저장됩니다."
+              aria-pressed={hideEnded}
+            >
+              종료된 딜 숨기기
+              <span className="text-[11px] font-normal text-slate-400 dark:text-slate-500">
+                {endedCount ?? 0}
+              </span>
+            </button>
+            <span className="self-center text-[11px] leading-tight text-slate-400 dark:text-slate-500">
+              {hideEnded
+                ? '끝난 딜을 감추고 있어요'
+                : '기본은 흐리게 보여 줍니다'}
+            </span>
           </Row>
 
           <Row label="가격대">

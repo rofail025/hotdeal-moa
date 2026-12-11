@@ -39,6 +39,14 @@ class Deal:
     crawled_at: datetime = field(default_factory=now_kst)
     raw_category: Optional[str] = None
     comments: Optional[int] = None   # 댓글 수 (알려 주는 소스만, 예: 맘이베베)
+    # 게시판이 스스로 고른 인기글/베스트/화제 피드에서도 확인된 글.
+    # category 는 그대로 두고 이 플래그로 사이트의 `인기` 탭에 함께 노출합니다.
+    is_popular: bool = False
+    # 제목·말머리에 "이미 끝났다"는 표기([종료]·[품절]·판매종료 등)가 있는 글.
+    # 크롤러는 글을 지우지 않고 계속 쌓아 두므로, 화면에서 흐리게 보여 주거나
+    # 숨기려면 이 표시가 필요합니다.  예전 deals.json 에는 없어도 되는 필드라
+    # 기본값 False 로 두고, 읽을 때는 raw.get("is_ended") 로 받습니다.
+    is_ended: bool = False
 
     @property
     def id(self) -> str:

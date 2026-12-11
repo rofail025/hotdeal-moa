@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import timedelta
 from urllib.parse import urlparse
 
 from bs4 import BeautifulSoup
@@ -189,6 +190,9 @@ class EomisaeSource(BaseSource):
         s = soup_of(html)
         base = "https://eomisae.co.kr"
         full_titles = _jsonld_titles(html)
+        # 날짜만 주는 게시판은 오늘 올라온 글을 '발견한 시각'으로 적어 둡니다.
+        is_os = urlparse(url).path.rstrip("/") == "/os"
+        now = now_kst().replace(tzinfo=None, microsecond=0)
         deals: list[Deal] = []
         for card in s.select("div.rt_area"):
             a = card.select_one("h3 a[href]") or card.select_one("a.pjax[href]")
@@ -211,6 +215,12 @@ class EomisaeSource(BaseSource):
             # RSS 쪽이 먼저 잡히도록 list_urls 순서를 RSS → 목록으로 둡니다.
             date_el = card.select_one("div.card_content p span:last-of-type")
             posted = parse_when(clean(date_el.get_text())) if date_el else None
+            # 패션정보(/os) 목록은 날짜만 줘서 오늘 올라온 글이 00:00 으로 잡히고,
+            # 그 때문에 다른 사이트의 오늘 글들 밑으로 밀렸습니다.  오늘 글은
+            # 처음 발견한 지금 시각으로 적되, 목록이 최신순이라 카드가 뒤로
+            # 갈수록 1초씩 앞당겨 같은 날 글끼리의 순서를 지킵니다.
+            if is_os and posted is not None and posted.date() == now.date():
+                posted = now - timedelta(seconds=len(deals))
             deals.append(
                 Deal(
                     source=self.key,
