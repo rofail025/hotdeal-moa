@@ -91,7 +91,8 @@ PROXY_URL=http://... python run.py    # 국내 프록시 사용 (차단 사이�
       "price_num": 1050,
       "currency": "KRW",
       "mall": "기타",
-      "category": "게임",
+      "category": "디지털/PC",
+      "is_popular": false,
       "thumbnail": "https://edgio.clien.net/...jpg",
       "posted_at": "2026-12-08T20:17:48+09:00",
       "crawled_at": "2026-12-09T21:10:02+09:00"
@@ -114,6 +115,9 @@ class MySiteSource(BaseSource):
     key = "mysite"
     label = "마이사이트"
     list_urls = ("https://example.com/hotdeal",)
+    # 게시판이 자체 인기글/베스트 탭을 운영하면 그 주소를 넣습니다.
+    # 여기서 모인 글은 is_popular=True 로 표시되어 사이트 `인기` 탭에 함께 나옵니다.
+    popular_urls = ("https://example.com/hotdeal?best=1",)
 
     def parse(self, html, url):
         s = soup_of(html)
@@ -149,10 +153,14 @@ class MySiteSource(BaseSource):
 ## 참고
 
 - 각 게시물의 저작권은 원 작성자에게 있습니다. 이 사이트는 제목·가격·링크만 보여주고 본문/댓글을 복제하지 않습니다.
-- 크롤링 간격은 사이트에 부담을 주지 않도록 15분 이상을 권장합니다.
+- 크롤링은 `hotdeal-data` 의 GitHub Actions 가 5분 주기로 돌립니다.
 
 ### 분류와 썸네일 규칙
 
+- **카테고리**: `인기` + `식품` · `디지털/PC` · `가전제품` · `의류` · `신발/잡화` ·
+  `뷰티/미용` · `생활/주방` · `도서/티켓` · `유아동/반려` · `기타` 의 11개 탭입니다.
+  저장되는 분류는 10개 일반 카테고리이고, `인기` 는 각 게시판이 직접 고른 인기글·
+  베스트 피드에서 온 글에 붙는 `is_popular` 표시로 모읍니다.
 - **분류(`category`)**: 게시판이 주는 말머리(`raw_category`)를 1순위로 씁니다 —
   뽐뿌 `[식품/건강]`·`[컴퓨터]`·`[디지털]`·`[가전/가구]`·`[의류/잡화]`, 루리웹
   `구분`(음식·게임S/W·PC/하드웨어…), 아카라이브 배지(SW/게임·전자제품), 개드립
