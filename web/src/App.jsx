@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Header from './components/Header'
 import FilterBar, { SORTS } from './components/FilterBar'
 import DealCard from './components/DealCard'
@@ -7,6 +7,7 @@ import PushModal from './components/PushModal'
 import { GridSkeleton } from './components/Skeleton'
 import { useDeals } from './lib/useDeals'
 import { getPushState } from './lib/push'
+import { GRID_COLS, PAGE_WIDTH } from './lib/layout'
 import { clockLabel, loadJSON, saveJSON } from './lib/format'
 
 // 사이트의 카테고리 탭 순서. `인기`는 저장된 분류가 아니라 각 게시판의
@@ -19,7 +20,9 @@ const MALL_ORDER = [
   '쿠팡', '네이버', 'G마켓', '옥션', '11번가', '롯데온', 'SSG',
   '토스쇼핑', '카카오쇼핑', '알리익스프레스', '무신사', '오늘의집', '기타',
 ]
-const PAGE_SIZE = 24
+// 36은 2·3·4·6열 모두에서 마지막 줄이 딱 맞는 수(12의 배수)입니다.
+// PC 6열 기준으로 6줄(36개)을 채우고, 스크롤하면 이만큼씩 더 붙입니다.
+const PAGE_SIZE = 36
 const MAX_KEYWORDS = 30
 
 // 검색어 해석.
@@ -236,6 +239,31 @@ export default function App() {
   }
 
   const shown = filtered.slice(0, visible)
+  const hasMore = visible < filtered.length
+  const sentinelRef = useRef(null)
+
+  const loadMore = useCallback(() => {
+    setVisible((v) => (v >= filtered.length ? v : Math.min(v + PAGE_SIZE, filtered.length)))
+  }, [filtered.length])
+
+  // ── 무한 스크롤 ────────────────────────────────────────────────
+  // 목록 끝 센티널이 화면 아래 400px 안으로 들어오면 '더 보기' 클릭 없이
+  // PAGE_SIZE개씩 이어서 붙입니다.  필터·검색어가 바뀌면 visible 이
+  // PAGE_SIZE 로 돌아가고(위 effect) 관찰도 새로 붙습니다.
+  // IntersectionObserver 가 없는 환경(구형 브라우저·테스트 런타임)에서는
+  // 같은 자리의 보조 버튼을 누르면 그대로 더 불러옵니다.
+  useEffect(() => {
+    const el = sentinelRef.current
+    if (!el || !hasMore || typeof IntersectionObserver === 'undefined') return undefined
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) loadMore()
+      },
+      { rootMargin: '400px 0px' },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [hasMore, loadMore, visible])
 
   return (
     <div className="min-h-screen">
@@ -287,7 +315,7 @@ export default function App() {
         activeCount={activeCount}
       />
 
-      <main className="mx-auto max-w-6xl px-4 pb-16 pt-4">
+      <main className={`${PAGE_WIDTH} px-4 pb-16 pt-4`}>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="text-[13px] text-slate-500 dark:text-slate-400">
             {loading ? (
@@ -352,20 +380,23 @@ export default function App() {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            <div className={GRID_COLS}>
               {shown.map((deal, i) => (
                 <DealCard key={deal.id} deal={deal} index={i} />
               ))}
             </div>
 
-            {visible < filtered.length ? (
-              <div className="mt-6 flex justify-center">
+            {hasMore ? (
+              <div ref={sentinelRef} className="mt-6 flex flex-col items-center gap-2">
                 <button
-                  onClick={() => setVisible((v) => v + PAGE_SIZE)}
+                  onClick={loadMore}
                   className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-[13px] font-semibold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:shadow-pop dark:border-white/10 dark:bg-white/[.05] dark:text-slate-200"
                 >
                   더 보기 ({filtered.length - visible}개 남음)
                 </button>
+                <p className="text-[11.5px] text-slate-400 dark:text-slate-500" aria-live="polite">
+                  스크롤하면 다음 딜을 자동으로 불러옵니다
+                </p>
               </div>
             ) : (
               <p className="mt-8 text-center text-[11.5px] text-slate-400 dark:text-slate-500">

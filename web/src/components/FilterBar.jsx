@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { parseNumber } from '../lib/format'
+import { PAGE_WIDTH } from '../lib/layout'
 
 export const PRICE_RANGES = [
   { key: 'all', label: '전체' },
@@ -74,7 +75,7 @@ export default function FilterBar({
   }
 
   return (
-    <section className="mx-auto mt-3 max-w-6xl px-4">
+    <section className={`${PAGE_WIDTH} mt-3 px-4`}>
       <div className="card overflow-hidden">
         <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-3 py-2.5 md:hidden dark:border-white/5">
           <button

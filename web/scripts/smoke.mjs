@@ -47,6 +47,11 @@ dom.window.eval(code)
 await new Promise((r) => setTimeout(r, 400))
 
 const doc = dom.window.document
+// App.jsx 의 PAGE_SIZE(한 번에 그리는 카드 수)와 같은 값이어야 합니다.
+const PAGE_SIZE = fs
+  .readFileSync(path.join(root, 'src', 'App.jsx'), 'utf8')
+  .match(/const PAGE_SIZE = (\d+)/)?.[1]
+const PAGE_SIZE_NUM = Number(PAGE_SIZE)
 const cards = doc.querySelectorAll('main a.card')
 const deals = JSON.parse(fs.readFileSync(path.join(dataDir, 'deals.json'), 'utf8')).deals
 const priceText = [...doc.querySelectorAll('main a.card')].filter((c) => /원|₩|\$/.test(c.textContent)).length
@@ -60,6 +65,45 @@ const checks = [
   ['빈 상태 없음', !doc.body.textContent.includes('조건에 맞는 딜이 없어요'), '정상'],
 ]
 
+// ── 레이아웃(6열·넓은 폭)·무한 스크롤 ─────────────────────────────────
+const grid = doc.querySelector('main .grid')
+const gridClass = grid ? grid.className : ''
+checks.push([
+  '카드 그리드 PC 6열',
+  ['sm:grid-cols-3', 'md:grid-cols-4', 'lg:grid-cols-5', 'xl:grid-cols-6'].every((c) => gridClass.includes(c)),
+  gridClass || '그리드 없음',
+])
+const mainClass = doc.querySelector('main')?.className || ''
+checks.push([
+  '본문 폭 1440px',
+  mainClass.includes('max-w-[1440px]'),
+  mainClass.split(' ').filter((c) => c.startsWith('max-w')).join(',') || '없음',
+])
+checks.push([
+  'PAGE_SIZE 36',
+  PAGE_SIZE_NUM === 36,
+  `${PAGE_SIZE_NUM}개씩`,
+])
+checks.push([
+  '첫 화면은 PAGE_SIZE 만큼만',
+  cards.length === Math.min(PAGE_SIZE_NUM, deals.length),
+  `${cards.length}개 카드 (PAGE_SIZE ${PAGE_SIZE_NUM})`,
+])
+const moreButton = [...doc.querySelectorAll('main button')].find((b) => b.textContent.includes('더 보기'))
+checks.push([
+  '무한 스크롤 센티널 + 보조 더 보기',
+  Boolean(moreButton) && doc.body.textContent.includes('스크롤하면 다음 딜을 자동으로 불러옵니다'),
+  moreButton ? moreButton.textContent.trim() : '없음',
+])
+if (moreButton) {
+  moreButton.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }))
+  await new Promise((r) => setTimeout(r, 250))
+}
+checks.push([
+  '더 보기(대체 경로) 눌러도 다음 묶음 로드',
+  doc.querySelectorAll('main a.card').length === Math.min(PAGE_SIZE_NUM * 2, deals.length),
+  `${doc.querySelectorAll('main a.card').length}개`,
+])
 // ── 종료된 딜 표시·숨기기 ──────────────────────────────────────────────
 // deals.json 에 실제로 들어 있는 종료/품절 구 표시를 먼저 세어 둡니다.
 const endedInData = deals.filter((d) => d.is_ended)
@@ -86,8 +130,8 @@ const endedCards = [...doc.querySelectorAll('main a.card')]
 const expectedEnded = endedInData.filter((d) => (d.title || '').includes('품절')).length
 checks.push([
   '품절 검색 → 종료 카드만',
-  endedCards.length === Math.min(expectedEnded, 24),
-  `${endedCards.length}개 카드 (기대 ${Math.min(expectedEnded, 24)}개)`,
+  endedCards.length === Math.min(expectedEnded, PAGE_SIZE_NUM),
+  `${endedCards.length}개 카드 (기대 ${Math.min(expectedEnded, PAGE_SIZE_NUM)}개)`,
 ])
 const endedBadge = (card) => [...card.querySelectorAll('span')]
   .map((s) => s.textContent.trim())

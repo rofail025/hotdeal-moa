@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { timeAgo } from '../lib/format'
+import { PAGE_WIDTH } from '../lib/layout'
 
 function SearchIcon() {
   return (
@@ -32,7 +33,7 @@ export default function Header({ query, onQuery, theme, onToggleTheme, stats, on
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-[#f6f7f9]/85 backdrop-blur-xl dark:border-white/10 dark:bg-[#0c0e12]/85">
-      <div className="mx-auto flex max-w-6xl flex-col gap-2.5 px-4 py-3">
+      <div className={`${PAGE_WIDTH} flex flex-col gap-2.5 px-4 py-3`}>
         <div className="flex items-center gap-3">
           <a href="./" className="flex shrink-0 items-center gap-2">
             <img src="/logo.png" alt="핫딜통" className="h-9 w-9 shrink-0 object-contain" />

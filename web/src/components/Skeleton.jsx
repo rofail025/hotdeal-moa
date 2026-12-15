@@ -1,3 +1,5 @@
+import { GRID_COLS } from '../lib/layout'
+
 export function CardSkeleton() {
   return (
     <div className="card overflow-hidden">
@@ -14,9 +16,9 @@ export function CardSkeleton() {
   )
 }
 
-export function GridSkeleton({ count = 12 }) {
+export function GridSkeleton({ count = 18 }) {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+    <div className={GRID_COLS}>
       {Array.from({ length: count }).map((_, i) => (
         <CardSkeleton key={i} />
       ))}
